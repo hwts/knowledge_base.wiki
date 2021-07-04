@@ -3,6 +3,8 @@
 * [Базовые настройки](https://github.com/hwts/knowledge_base/wiki/Git#first-steps)
 * [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#basic-git-commands) 
 * [Работа в git](https://github.com/hwts/knowledge_base/wiki/Git#work-in-git) 
+* [Push](https://github.com/hwts/knowledge_base/wiki/Git#push) 
+* [Pull](https://github.com/hwts/knowledge_base/wiki/Git#pull) 
 
 
 # First steps
