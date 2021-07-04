@@ -63,3 +63,34 @@ git commit
 Примеры:
 
 `git commit -m "My first commit"` - Создает коммит с именем "My first commit"
+
+# Push
+
+Отправка на удаленный репозиторий Github
+
+```bash
+git push
+```
+
+Примеры:
+
+`git push --all` - отправка всех branch
+
+
+`git push origin master` - отправка branch с именем master
+
+# Pull
+
+Получение изменений с удаленного git репозитория
+
+```bash
+git pull
+```
+
+Примеры:
+
+`git pull` - Получение текущего branch
+
+`git pull origin test` - Получение branch с именем test
+
+
