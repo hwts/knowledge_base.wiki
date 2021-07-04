@@ -1,7 +1,7 @@
 Заметки по git
 
 * [Базовые настройки](https://github.com/hwts/knowledge_base/wiki/Git#first_steps)
-* [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые_команды_git) 
+* [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#basic-git-commands) 
 
 # First_steps
 
