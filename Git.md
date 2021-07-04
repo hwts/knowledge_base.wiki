@@ -3,11 +3,6 @@
 [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная_настройка)
 [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые_команды_git)
 
-[Переключение между коммитами]()
-Git checkout commit
-
-
-
 # Первоначальная_настройка
 
 Cоздание ssh ключей для комфортного и безопасного подключения.
