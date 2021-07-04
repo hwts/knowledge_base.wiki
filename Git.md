@@ -27,22 +27,4 @@ git config --global user.name "Matyukh Dmitriy"
 git config --global user.email "email@domain.com"
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# Базовые_команды_git
+# Basic git commands
