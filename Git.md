@@ -5,7 +5,9 @@
 * [Работа в git](https://github.com/hwts/knowledge_base/wiki/Git#work-in-git) 
 * [Push](https://github.com/hwts/knowledge_base/wiki/Git#push) 
 * [Pull](https://github.com/hwts/knowledge_base/wiki/Git#pull) 
-
+* [Work in branch](https://github.com/hwts/knowledge_base/wiki/Git#work-in-branch) 
+* [gitignore](https://github.com/hwts/knowledge_base/wiki/Git#gitignore) 
+* [Commit switching](https://github.com/hwts/knowledge_base/wiki/Git#commit-switching) 
 
 # First steps
 
@@ -95,4 +97,42 @@ git pull
 
 `git pull origin test` - Получение branch с именем test
 
+# gitignore
 
+Файл .gitignore необходим для добавления файлов-исключений
+
+Пример файла .gitignore:
+
+```
+# archive files
+*.gz 
+*.tar
+*.zstd
+*.bz2
+./testfile.sh
+
+# dir
+logs/
+password/
+```
+# Work in branch
+
+Переключение между branch:
+
+```
+git checkout branch_name
+```
+
+Примеры:
+
+`git checkout test` - Переключиться на branch с именем test:
+
+`git checkout -b test` - Создать и переключиться на branch с именем test:
+
+`git push -d remote_name branch_name` - Удаление branch из репозитория
+
+`git push -d origin branch_name`
+
+`git branch -d branch_name` - Удаление локальных branch
+
+ git branch -D branch_name
