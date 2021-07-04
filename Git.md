@@ -34,7 +34,7 @@ git init .
 
 Примеры:
 
-`git init .` - инициализирует гит в текущей директории
+`git init .` - ссоздает базу гит в текущей директории
 
-`git init ~/test` -  инициализирует гит в директории /home/username/test
+`git init ~/test` -  создает базу гит в директории /home/username/test
 
