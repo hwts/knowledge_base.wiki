@@ -36,5 +36,6 @@ git init .
 
 `
 git init . - инициализирует гит в текущей директории
+
 git init ~/test -  инициализирует гит в директории /home/username/test
 `
