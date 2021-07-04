@@ -1,6 +1,6 @@
 Заметки по git
 
-*  | [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная_настройка) | | :--- |
+*  | Jump to: || [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная_настройка) | | :--- |
 * [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые_команды_git)
 * [Работа с ветками branch]()
 * [Работа с удаленными repo]()
