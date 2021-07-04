@@ -1,9 +1,9 @@
 Заметки по git
 
-* [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная_настройка)
+* [first](https://github.com/hwts/knowledge_base/wiki/Git#first)
 * [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые_команды_git) 
 
-# Первоначальная_настройка
+# first
 
 Cоздание ssh ключей для комфортного и безопасного подключения.
 ```bash
