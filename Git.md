@@ -1,7 +1,7 @@
 Заметки по git
 
 * [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная-настройка)
-* [Базовые команды git]()
+* [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые команды git)
 * [Работа с ветками branch]()
 * [Работа с удаленными repo]()
 * [.gitignore]()
@@ -34,3 +34,5 @@ host github.com
 git config --global user.name "Matyukh Dmitriy"
 git config --global user.email "email@domain.com"
 ```
+
+# Базовые команды git
