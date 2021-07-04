@@ -38,3 +38,26 @@ git init .
 
 `git init ~/test` -  создает базу гит в директории /home/username/test
 
+# Work in git
+
+Добавление изменений в git
+
+```bash
+git add
+```
+
+Примеры:
+
+`git add .` - Добаление изменений в текущей директории, рекурсивно 
+
+`git add ~/test/` - Добавление именений в директории test 
+
+Создание коммита
+
+```bash
+git commit
+```
+
+Примеры:
+
+`git commit -m "My first commit"` - Создает коммит с именем "My first commit"
