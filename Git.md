@@ -10,7 +10,7 @@ Cоздание ssh ключей для комфортного и безопас
 mkdir ~/.ssh;
 ssh-keygen -f  ~/.ssh/key_name
 ```	
-Создание конфиг файла для работы с GitHub через ssh:
+Создание конфиг файла для работы с множеством репозиторий Git через ssh:
 ```bash
 vim ~/.ssh/config
 ```
@@ -27,4 +27,13 @@ git config --global user.name "Matyukh Dmitriy"
 git config --global user.email "email@domain.com"
 ```
 
-# Basic git commands
+Создание базы git:
+```bash
+git init .
+```
+
+Примеры:
+`
+git init . - инициализирует гит в текущей директории
+git init ~/test -  инициализирует гит в директории /home/username/test
+`
