@@ -5,6 +5,6 @@
 [Windows]()
 
 [Git](https://github.com/hwts/knowledge_base/wiki/Git)
-Краткое руководство по работе с git
+<p>Краткое руководство по работе с git</p>
 
 [DB]()
