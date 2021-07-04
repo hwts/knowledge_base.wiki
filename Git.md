@@ -1,7 +1,7 @@
 Заметки по git
 
-* [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная-настройка)
-* [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые команды git)
+* [Первоначальная настройка](https://github.com/hwts/knowledge_base/wiki/Git#Первоначальная_настройка)
+* [Базовые команды git](https://github.com/hwts/knowledge_base/wiki/Git#Базовые_команды_git)
 * [Работа с ветками branch]()
 * [Работа с удаленными repo]()
 * [.gitignore]()
@@ -11,7 +11,7 @@ Git checkout commit
 
 
 
-# Первоначальная настройка
+# Первоначальная_настройка
 
 Cоздание ssh ключей для комфортного и безопасного подключения.
 ```bash
@@ -35,4 +35,4 @@ git config --global user.name "Matyukh Dmitriy"
 git config --global user.email "email@domain.com"
 ```
 
-# Базовые команды git
+# Базовые_команды_git
