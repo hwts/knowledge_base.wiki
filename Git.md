@@ -7,7 +7,7 @@
 * [Pull](https://github.com/hwts/knowledge_base/wiki/Git#pull) 
 * [Work in branch](https://github.com/hwts/knowledge_base/wiki/Git#work-in-branch) 
 * [gitignore](https://github.com/hwts/knowledge_base/wiki/Git#gitignore) 
-* [Commit switching](https://github.com/hwts/knowledge_base/wiki/Git#commit-switching) 
+* [Commit working](https://github.com/hwts/knowledge_base/wiki/Git#commit-working) 
 
 # First steps
 
@@ -136,3 +136,5 @@ git checkout branch_name
 `git branch -d branch_name` - Удаление локальных branch
 
  `git branch -D branch_name`
+
+ # Commit working
