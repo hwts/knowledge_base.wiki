@@ -1,5 +1,7 @@
 Тут будет располагаться база знаний
 
+[Home](https://github.com/hwts/knowledge_base/wiki)
+
 [Linux]()
 
 [Windows]()
