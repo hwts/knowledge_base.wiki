@@ -6,4 +6,4 @@
 
 * [Reverse proxy ssl example](https://linuxtechlab.com/simple-guide-to-configure-nginx-reverse-proxy-with-ssl/)
 
-* [Reverse proxy ssl lets-encrypt](https://mightywomble.medium.com/how-to-set-up-nginx-reverse-proxy-with-lets-encrypt-8ef3fd6b79e5)
+* [Reverse proxy ssl lets-encrypt(проверенный вариант)](https://mightywomble.medium.com/how-to-set-up-nginx-reverse-proxy-with-lets-encrypt-8ef3fd6b79e5)
