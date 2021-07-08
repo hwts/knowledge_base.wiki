@@ -8,7 +8,7 @@ add-apt-repository ppa:vbernat/haproxy-2.4
 sudo apt-get install haproxy=2.4.\*
 ```
 
-Пример с простой балансировки:
+Пример простой балансировки:
 
 ```bash
 sudo vim /etc/haproxy/haproxy.cfg
