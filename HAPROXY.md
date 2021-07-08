@@ -45,7 +45,7 @@ sudo apt install certbot -y
 Пример конфигурации сертификатом let'sencrypt
 
 ```bash
-/etc/haproxy/haproxy.cfg
+sudo vim /etc/haproxy/haproxy.cfg
 ```
 
 ```
