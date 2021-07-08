@@ -1,6 +1,4 @@
-# Базовая настройка HAPROXY
-
-# Ubuntu 20.04
+# Базовая настройка HAPROXY Ubuntu 20.04
 
 Добавляем репозиторий и устанавливаем haproxy 2.4
 
@@ -34,8 +32,9 @@ backend backend-web
 ```bash
 sudo systemctl restart haproxy.service
 ```
+# Настройка HAPROXY Ubuntu 20.04 + let'sencrypt
 
-# Запрос сертификата let'sencrypt
+Установка certbot и запрос сертификата let'sencrypt
 
 ```bash
 sudo add-apt-repository -y ppa:certbot/certbot
@@ -44,6 +43,10 @@ sudo apt install certbot -y
 ```
 
 Пример конфигурации сертификатом let'sencrypt
+
+```bash
+/etc/haproxy/haproxy.cfg
+```
 
 ```
 # Frontend configuration for HTTP
