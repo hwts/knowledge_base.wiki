@@ -119,7 +119,56 @@ backend backend-certbot
     server certbot 127.0.0.1:8888
 ```
 
+Запрашиваем сертификат:
+
+```bash
+certbot certonly --standalone --preferred-challenges http --http-01-address 127.0.0.1 --http-01-port 8888 -d mydomain.com --email me@mydomain.com --agree-tos --non-interactive
+```
+
+Создаем скрипт для объединения сертификатов в один файл:
+
+```bash
+sudo vim /etc/haproxy/prepareLetsEncryptCertificates.sh
+```
+
+```bash
+#!/bin/bash
+
+CERTIFICATE=`basename $CERTIFICATE`
+for CERTIFICATE in `find /etc/letsencrypt/live/* -type d`;
+do
+cat /etc/letsencrypt/live/$CERTIFICATE/fullchain.pem /etc/letsencrypt/live/$CERTIFICATE/privkey.pem > /etc/haproxy/ssl/$CERTIFICATE.pem
+done
+```
+Делаем файл исполняемым:
+
+```bash
+chmod +x /etc/haproxy/prepareLetsEncryptCertificates.sh
+```
+
+Создаем скрипт для автоматического продления сертификата:
+
+```bash
+sudo vim /etc/haproxy/renewLetsEncryptCertificates.sh
+```
+
+```bash
+#!/bin/bash
+certbot renew --standalone --preferred-challenges http --http-01-address 127.0.0.1 --http-01-port 8888 --post-hook "/etc/haproxy/prepareLetsEncryptCertificates.sh && systemctl reload haproxy.service" --quiet
+```
+Делаем файл исполняемым:
+```bash
+sudo chmod +x /etc/haproxy/renewLetsEncryptCertificates.sh
+```
 
 
+Добавляем задание в планировщик
+
+```bash
+sudo crontab -e
+
+```
+0 0 * * * /bin/sh /etc/haproxy/renewLetsEncryptCertificates.sh
+```
 
 [HAPROXY + LETSENCRYPT](https://kevinbentlage.nl/blog/lets-encrypt-with-haproxy/)
