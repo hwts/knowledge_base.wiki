@@ -32,7 +32,7 @@ backend backend-web
 Для применения изменений необходимо перезагрузить демон haproxy:
 
 ```bash
-sudo sustemctl restart haproxy.service
+sudo systemctl restart haproxy.service
 ```
 
 # Запрос сертификата let'sencrypt
