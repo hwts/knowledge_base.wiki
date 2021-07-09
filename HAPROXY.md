@@ -34,6 +34,14 @@ sudo systemctl restart haproxy.service
 ```
 # Настройка HAPROXY Ubuntu 20.04 + let'sencrypt
 
+Добавляем репозиторий и устанавливаем haproxy 2.4
+
+```bash
+apt-get install --no-install-recommends software-properties-common
+add-apt-repository ppa:vbernat/haproxy-2.4
+sudo apt-get install haproxy=2.4.\*
+```
+
 Установка certbot и запрос сертификата let'sencrypt
 
 ```bash
