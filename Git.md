@@ -1,7 +1,7 @@
 Заметки по git
 
 * [First steps](https://github.com/hwts/knowledge_base/wiki/Git#first-steps)
-* [Работа в git](https://github.com/hwts/knowledge_base/wiki/Git#work-in-git) 
+* [Work in git](https://github.com/hwts/knowledge_base/wiki/Git#work-in-git) 
 * [Push](https://github.com/hwts/knowledge_base/wiki/Git#push) 
 * [Pull](https://github.com/hwts/knowledge_base/wiki/Git#pull) 
 * [Work in branch](https://github.com/hwts/knowledge_base/wiki/Git#work-in-branch) 
