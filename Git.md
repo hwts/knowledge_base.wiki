@@ -7,6 +7,7 @@
 * [Work in branch](https://github.com/hwts/knowledge_base/wiki/Git#work-in-branch) 
 * [gitignore](https://github.com/hwts/knowledge_base/wiki/Git#gitignore) 
 * [Commit working](https://github.com/hwts/knowledge_base/wiki/Git#commit-working) 
+* [Remove all commits](https://github.com/hwts/knowledge_base/wiki/Git#remove-all-commits) 
 
 # First steps
 
@@ -136,4 +137,33 @@ git checkout branch_name
 
  `git branch -D branch_name`
 
- # Commit working
+# Remove all commits
+
+Удаление папки .git может вызвать проблемы в вашем репозитории git. Если вы хотите удалить всю историю коммитов, но сохранить код в его текущем состоянии следуйте следующим шагам:
+
+Checkout
+```
+git checkout --orphan latest_branch
+```
+Add all the files
+```
+git add -A
+```
+Commit the changes
+```
+git commit -am "commit message"
+```
+Delete the branch
+```
+git branch -D main
+```
+Rename the current branch to main
+```
+git branch -m main
+```
+Finally, force update your repository
+```
+git push -f origin main
+```
+
+# Commit working
