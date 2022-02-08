@@ -1,14 +1,17 @@
 # Тюнинг tmpfs(fstab)
 
-Монтируем tmpfs:
+Создаем директорию и назначаем права:
 ```
-mkdir /var/lib/pgsql_stats_tmp
-chmod 777 /var/lib/pgsql_stats_tmp
+mkdir /var/lib/pgsql_stats_tmp \
+chmod 777 /var/lib/pgsql_stats_tmp \
 chmod +t /var/lib/pgsql_stats_tmp
-tmpfs /var/lib/pgsql_stats_tmp tmpfs size=2G,uid=postgres,gid=postgres 0 0
-mount /var/lib/pgsql_stats_tmp
 ```
-Меняем конфиг postgresql.conf:
+Добовляем в/etc/fstab
+```
+tmpfs /var/lib/pgsql_stats_tmp tmpfs size=2G,uid=postgres,gid=postgres 0 0 \
+mount /var/lib/pgsql_stats_tmp \
+```
+Меняем конфиг postgresql.conf
 ```
 stats_temp_directory = /var/lib/pgsql_stats_tmp
 pg_ctl -D postgres_data_dir reload
@@ -17,8 +20,6 @@ pg_ctl -D postgres_data_dir reload
 
 Создаем файл
 /etc/systemd/system/tmpfs_postgres.service
-
-Внутри:
 ```
 [Unit]
 Description=Mount tmpfs for postgres
@@ -30,4 +31,8 @@ RemainAfterExit=no
 
 [Install]
 WantedBy=multi-user.target
+```
+
+```
+systemctl enable tmpfs_postgres.service
 ```
