@@ -1,4 +1,6 @@
-# Тюнинг tmpfs(fstab)
+# tmpfs для postgres
+
+1. Тюнинг tmpfs(fstab)
 
 Создаем директорию и назначаем права:
 ```
@@ -16,7 +18,7 @@ mount /var/lib/pgsql_stats_tmp \
 stats_temp_directory = /var/lib/pgsql_stats_tmp
 pg_ctl -D postgres_data_dir reload
 ```
-# Тюнинг tmpfs(systemd unit)
+2. Тюнинг tmpfs(systemd unit)
 
 Создаем файл
 /etc/systemd/system/tmpfs_postgres.service
