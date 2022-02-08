@@ -16,6 +16,9 @@ mount /var/lib/pgsql_stats_tmp \
 Меняем конфиг postgresql.conf
 ```
 stats_temp_directory = /var/lib/pgsql_stats_tmp
+```
+Применяем настройке в psql
+```
 pg_ctl -D postgres_data_dir reload
 ```
 * Тюнинг tmpfs(systemd unit)
