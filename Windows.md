@@ -1,10 +1,16 @@
 ## Shadow copy
-Включаем защиту системы на нужных дисках
+Включаем защиту системы на нужных дисках Windows PowerShell от Администратора
 
-* Win+R - SystemPropertiesAdvanced.exe 
-* Защита системы - Выбираем нужные диски и определяем кусок диска для хранения данных.
+1. включения защиты 
+```basg
+enable-computerrestore -drive "d:\"
+```
+2. Выбор диска с указанием размера
+```bash
+vssadmin resize shadowstorage /on=d: /for=d: /maxsize=10%
+```
 
-
+В планировщике создаем задачу 
 Example
 ```bash
 wmic shadowcopy call create Volume=D:\
