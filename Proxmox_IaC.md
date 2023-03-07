@@ -20,7 +20,11 @@ pveum aclmod / -user terraform-prov@pve -role TerraformProv
 
 Создаем скрипт для образа (на выбор Ubuntu или CentOS)
 
-Скрипт для Ubuntu-22.04
+Скрипт для Ubuntu-22.04 
+```bash
+vim ./template-ubuntu22.sh
+```
+
 ```bash
 #!/bin/bash
 
@@ -35,7 +39,9 @@ export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
 export CPU="kvm64"
 
-#wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME} && 
+if [ ! -f "${IMAGENAME}" ]; then
+wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
+fi
 qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
 qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
 qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
@@ -48,7 +54,10 @@ qm set ${VMID} --serial0 socket --vga serial0 &&
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
-Скрипт для CentOS-9 Stream
+Скрипт для CentOS-9 Stream ./template-centos.sh
+```bash
+vim ./template-centos9.sh
+```
 ```bash
 #!/bin/bash
 
@@ -63,7 +72,9 @@ export CPU="host"
 export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
 
-wget -O ${IMAGENAME} --continue ${IMAGEURL} && 
+if [ ! -f "${IMAGENAME}" ]; then
+wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
+fi
 qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
 qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
 qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:vm-${VMID}-disk-0 &&
@@ -78,7 +89,8 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 ```
 Даем права на исполнение и запускаем создание образа
 ```bash
-chmod +x ./template-ubuntu20.sh && sh ./template-ubuntu20.sh
+chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
+chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
 
