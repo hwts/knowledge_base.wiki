@@ -94,6 +94,19 @@ chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
 
+# добавим снипет для запуска quemu-agent
+```bash
+vim /mnt/pve/storage/snippets/vendor.yml
+```
+```bash
+#cloud-config
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+runcmd:
+- systemctl start qemu-guest-agent
+```
+
 # Настройка Terraform
 Docs:
 - https://registry.terraform.io
