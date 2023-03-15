@@ -94,6 +94,46 @@ chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
 
+Скрипт для CentOS-9 Stream ./template-centos.sh
+```bash
+vim ./template-centos9.sh
+```
+```bash
+#!/bin/bash
+
+# Download and create Debian 11 Cloud template for Proxmox 
+
+export IMAGENAME="debian-11-generic-amd64.qcow2"
+export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/debian-11-generic-amd64.qcow2"
+export STORAGE="ceph_pool"
+export VMNAME="template-Debian-11"
+export VMID=9003
+export CPU="host"
+export VMMEM=2048
+export VM_NETWORK="--net0 virtio,bridge=vmbr0"
+
+if [ ! -f "${IMAGENAME}" ]; then
+wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
+fi
+qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
+qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
+qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:vm-${VMID}-disk-0 &&
+qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
+qm set ${VMID} --boot c --bootdisk virtio0 &&
+qm set ${VMID} -onboot 1 &&
+qm set ${VMID} --agent enabled=1 &&
+qm set ${VMID} --cpu "${CPU}" &&
+qm set ${VMID} --serial0 socket --vga serial0 &&
+qm template ${VMID} &&
+echo "TEMPLATE ${VMNAME} successfully created!"
+```
+Даем права на исполнение и запускаем создание образа
+```bash
+chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
+chmod +x ./template-centos9.sh && sh ./template-centos9.sh
+```
+Образ готов
+
 # добавим снипет для запуска quemu-agent
 ```bash
 vim /mnt/pve/storage/snippets/vendor.yml
