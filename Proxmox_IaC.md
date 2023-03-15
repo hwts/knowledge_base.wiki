@@ -87,11 +87,6 @@ qm set ${VMID} --serial0 socket --vga serial0 &&
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
-Даем права на исполнение и запускаем создание образа
-```bash
-chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
-chmod +x ./template-centos9.sh && sh ./template-centos9.sh
-```
 Образ готов
 
 Скрипт для Debian 11 Stream ./template-debian.sh
@@ -130,6 +125,7 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 Даем права на исполнение и запускаем создание образа
 ```bash
 chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
+chmod +x ./template-ubuntu22.sh && sh ./template-debian11.sh
 chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
