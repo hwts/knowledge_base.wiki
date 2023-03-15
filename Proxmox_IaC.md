@@ -65,7 +65,7 @@ vim ./template-centos9.sh
 
 export IMAGENAME="CentOS-Stream-9-Cloud.qcow2"
 export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/"
-export STORAGE="ceph_pool"
+export STORAGE="local-btrfs"
 export VMNAME="template-CentOS-9"
 export VMID=701
 export CPU="host"
