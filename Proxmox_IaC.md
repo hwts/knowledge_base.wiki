@@ -67,7 +67,7 @@ export IMAGENAME="CentOS-Stream-9-Cloud.qcow2"
 export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20221101.0.x86_64.qcow2"
 export STORAGE="ceph_pool"
 export VMNAME="template-CentOS-9"
-export VMID=9002
+export VMID=701
 export CPU="host"
 export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
@@ -77,7 +77,7 @@ wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
 fi
 qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
 qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
-qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:vm-${VMID}-disk-0 &&
+qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
 qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
 qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
@@ -104,10 +104,10 @@ vim ./template-debian11.sh
 # Download and create Debian 11 Cloud template for Proxmox 
 
 export IMAGENAME="debian-11-generic-amd64.qcow2"
-export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/debian-11-generic-amd64.qcow2"
-export STORAGE="ceph_pool"
+export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/"
+export STORAGE="local-btrfs"
 export VMNAME="template-Debian-11"
-export VMID=9003
+export VMID=702
 export CPU="host"
 export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
@@ -117,7 +117,7 @@ wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
 fi
 qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
 qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
-qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:vm-${VMID}-disk-0 &&
+qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
 qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
 qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
