@@ -125,7 +125,7 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 Даем права на исполнение и запускаем создание образа
 ```bash
 chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
-chmod +x ./template-ubuntu22.sh && sh ./template-debian11.sh
+chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
