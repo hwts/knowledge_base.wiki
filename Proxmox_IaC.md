@@ -94,9 +94,9 @@ chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
 
-Скрипт для CentOS-9 Stream ./template-centos.sh
+Скрипт для Debian 11 Stream ./template-debian.sh
 ```bash
-vim ./template-centos9.sh
+vim ./template-debian11.sh
 ```
 ```bash
 #!/bin/bash
