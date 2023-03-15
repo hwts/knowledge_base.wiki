@@ -64,7 +64,7 @@ vim ./template-centos9.sh
 # Download and create CentOS-9 Cloud template for Proxmox 
 
 export IMAGENAME="CentOS-Stream-9-Cloud.qcow2"
-export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/CentOS-Stream-GenericCloud-9-20221101.0.x86_64.qcow2"
+export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/"
 export STORAGE="ceph_pool"
 export VMNAME="template-CentOS-9"
 export VMID=701
