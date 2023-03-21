@@ -1,11 +1,8 @@
 # IaC Proxmox
 
-Инструменты
+С чем будем работать:
 - Proxmox
 - terraform
-- vault
-- gitlab
-
 
 ## Proxmox install
 Устанавливаем Proxmox
