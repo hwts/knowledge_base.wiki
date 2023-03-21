@@ -174,8 +174,6 @@ vim ./main.tf
 Содержание main.tf
 ```bash
 terraform {
-  backend "http" {
-  }
   required_providers {
     proxmox = {
       source  = "telmate/proxmox"
@@ -183,92 +181,135 @@ terraform {
     }
   }
 }
+## Если храним секреты в vault
+#provider "vault" {
+#  address         = "https://vault_address"
+#  skip_tls_verify = true
+#  token           = var.vault_token
+#}
 
-provider "vault" {
-  address         = "https://vault_address"
-  skip_tls_verify = true
-  token           = var.vault_token
-}
 provider "proxmox" {
   pm_tls_insecure = true
-  pm_api_url      = "https://ip_address:8006/api2/json"
-  pm_user         = data.vault_generic_secret.data_name.data["vault_valie"]
-  pm_password     = data.vault_generic_secret.data_name.data["vault_valie"]
+  pm_api_url      = var.api_url
+  pm_user         = var.api_user  # vault data.vault_generic_secret.data_name.data["vault_value"]
+  pm_password     = var.api_pass  # vault data.vault_generic_secret.data_name.data["vault_value"]
   pm_otp          = ""
 }
-
-resource "proxmox_vm_qemu" "server1" {
-  name        = "server1"
-  target_node = "pve1"
-  clone       = "ubuntu-2004-cloudinit-template"
+Содержание resource.tf
+```bash
+### elk-test
+resource "proxmox_vm_qemu" "elk-test" {
+  count       = 3 
+  name        = "elk${count.index + 1}-test"
+  target_node = "pve-test"
+  clone       = "template-Debian-11"
   os_type     = "cloud-init"
   #Settings
   onboot = true
   boot   = "order=virtio0"
   agent  = 1
   # Hardware
-  cores   = 4
+  cores   = 2
   sockets = 1
   cpu     = "kvm64"
-  memory  = 4096
+  memory  = 8196
   scsihw  = "virtio-scsi-pci"
   disk {
-    size    = "15G"
-    storage = "ceph_pool"
+    size    = "10G"
+    storage = "local-btrfs"
     type    = "virtio"
   }
   network {
     bridge = "vmbr0"
     model  = "virtio"
-    tag    = "33"
+    tag    = "-1"
   }
 
-  lifecycle {
-    ignore_changes = [
-      ipconfig0
-    ]
+  #  lifecycle {
+  #    ignore_changes = [
+  #      ipconfig0
+  #    ]
+  #  }
+  cicustom = "vendor=local:snippets/vendor.yml"
+  #cloudint
+  ciuser     = var.ssh_user_elk-test
+  cipassword = var.ssh_pass_elk-test
+  nameserver = "8.8.8.8"
+  sshkeys    = <<-EOT
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQ...
+    EOT
+  ipconfig0  = "ip=192.168.2.2${count.index + 30}/24,gw=192.168.2.1"
+}
+
+### elk
+resource "proxmox_vm_qemu" "vm-test" {
+  count       = 3 
+  name        = "vm-test"
+  target_node = "pve-test"
+  clone       = "template-Debian-11"
+  os_type     = "cloud-init"
+  #Settings
+  onboot = true
+  boot   = "order=virtio0"
+  agent  = 1
+  # Hardware
+  cores   = 2
+  sockets = 1
+  cpu     = "kvm64"
+  memory  = 8196
+  scsihw  = "virtio-scsi-pci"
+  disk {
+    size    = "10G"
+    storage = "local-btrfs"
+    type    = "virtio"
+  }
+  network {
+    bridge = "vmbr0"
+    model  = "virtio"
+    tag    = "-1"
   }
   #cloudint
-  ciuser     = data.vault_generic_secret.otrs-arenda.data["ssh_user"]
-  cipassword = data.vault_generic_secret.otrs-arenda.data["ssh_pass"]
-  nameserver = "77.88.8.88 77.88.8.3"
+  cicustom = "vendor=local:snippets/vendor.yml"
+  ciuser     = var.ssh_user_vm-test
+  cipassword = var.ssh_pass_vm-test
+  nameserver = "8.8.8.8"
   sshkeys    = <<-EOT
-ssh-rsa ldsjfnsdlfjh......
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQ...
     EOT
-  ipconfig0  = "ip=192.168.150.55/24,gw=192.168.150.1"
+  ipconfig0  = "ip=192.168.2.2/24,gw=192.168.2.1"
 }
-```
 
-Создаем файл data.tf
-```
-data "vault_generic_secret" "data_name" {
-  path = "kv/servers/proxmox"
-}
 ```
 
 Создаем variables.tf
 ```bash
-variable "vault_token" {
-  description = "proxmox admin token"
-  type        = string
-  sensitive   = true
+# elk-test
+variable "ssh_user_elk-test" {
+  type = string
+  sensitive = true
+}
+variable "ssh_pass_elk-test" {
+  type = string
+  sensitive = true
+}
+# hwts-test
+variable "ssh_user_vm-test" {
+  type = string
+  sensitive = true
+}
+variable "ssh_pass_vm-test" {
+  type = string
+  sensitive = true
 }
 ```
 Создаем variables.auto
 ```bash
-vault_token = "hvs.tAESakskdjfgukdfnbvjssdfsdf"
-```
-Создаем outputs.tf
-```bash
-output "vm_id" {
-  value = proxmox_vm_qemu.otrs-arenda-staging.vmid
-}
+# vm-test
+ssh_user_vm-test = "slotadmin"
+ssh_pass_vm-test = "icueJgfqQ1#0"
 
-output "vm_name" {
-  value = proxmox_vm_qemu.otrs-arenda-staging.name
-}
+# elk-test
+ssh_user_elk-test = "slotadmin"
+ssh_pass_elk-test = "1cuaJgfqQ4440"
 
-output "vm_ip" {
-  value = proxmox_vm_qemu.otrs-arenda-staging.ipconfig0
-}
 ```
