@@ -313,3 +313,12 @@ ssh_user_elk-test = "slotadmin"
 ssh_pass_elk-test = "1cuaJgfqQ4440"
 
 ```
+Проведем инициализацию Terraform в рабочей директории проекта
+```bash
+terraform init .
+```
+Выполним проверку синтаксиса конфигурации
+```
+terraform validate
+```
+
