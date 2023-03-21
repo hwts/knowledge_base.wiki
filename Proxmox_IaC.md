@@ -89,7 +89,7 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 ```
 Образ готов
 
-Скрипт для Debian 11 Stream ./template-debian.sh
+Скрипт для Debian 11./template-debian.sh
 ```bash
 vim ./template-debian11.sh
 ```
