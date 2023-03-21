@@ -318,7 +318,17 @@ ssh_pass_elk-test = "1cuaJgfqQ4440"
 terraform init .
 ```
 Выполним проверку синтаксиса конфигурации
-```
+```bash
 terraform validate
 ```
+Выполним планирование изменений в инфраструктуре
+```bash
+terraform plan
+```
+Применяем изменения
+```bash
+terraform apply
+```
+
+
 
