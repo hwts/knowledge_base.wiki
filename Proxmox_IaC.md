@@ -178,18 +178,12 @@ terraform {
     }
   }
 }
-## Если храним секреты в vault
-#provider "vault" {
-#  address         = "https://vault_address"
-#  skip_tls_verify = true
-#  token           = var.vault_token
-#}
 
 provider "proxmox" {
   pm_tls_insecure = true
   pm_api_url      = var.api_url
-  pm_user         = var.api_user  # vault data.vault_generic_secret.data_name.data["vault_value"]
-  pm_password     = var.api_pass  # vault data.vault_generic_secret.data_name.data["vault_value"]
+  pm_user         = var.api_user
+  pm_password     = var.api_pass
   pm_otp          = ""
 }
 Содержание resource.tf
@@ -222,11 +216,6 @@ resource "proxmox_vm_qemu" "elk-test" {
     tag    = "-1"
   }
 
-  #  lifecycle {
-  #    ignore_changes = [
-  #      ipconfig0
-  #    ]
-  #  }
   cicustom = "vendor=local:snippets/vendor.yml"
   #cloudint
   ciuser     = var.ssh_user_elk-test
@@ -275,7 +264,6 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQ...
     EOT
   ipconfig0  = "ip=192.168.2.2/24,gw=192.168.2.1"
 }
-
 ```
 
 Создаем variables.tf
