@@ -15,9 +15,58 @@ pveum user add terraform-prov@pve --password <password>
 pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```
 
+Создадим образ с помощью packer
+Устанавливаем packer
+- [Установка packer](https://developer.hashicorp.com/packer/downloads)
+
+Создаем конфиг образа
+```bash
+mkdir -p ./packer/ vim ./packer/ubuntu2204.json
+```
+Содержание ubuntu2204.json
+```bash
+{
+  "builders": [
+    {
+      "type": "proxmox",
+      "proxmox_url": "https://your-proxmox-server.example.com:8006",
+      "proxmox_user": "your-username@pve",
+      "proxmox_password": "your-password",
+      "node": "your-node-name",
+      "vm_name": "ubuntu-template",
+      "iso_file": "local:iso/ubuntu-20.04.3-live-server-amd64.iso",
+      "boot_command": [
+        "<esc><wait>",
+        "install auto=true netcfg/get_hostname={{ .Name }} console-setup/ask_detect=false ",
+        "keyboard-configuration/layoutcode=us ",
+        "preseed/url=http://{{ .HTTPIP }}:{{ .HTTPPort }}/preseed.cfg ",
+        "<enter>"
+      ],
+      "http_directory": "http",
+      "shutdown_command": "echo 'your-password' | sudo -S shutdown -P now",
+      "ssh_username": "your-username",
+      "ssh_password": "your-password",
+      "ssh_timeout": "30m",
+      "unmount_iso": true
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "shell",
+      "inline": [
+        "sudo apt-get update",
+        "sudo apt-get upgrade -y",
+        "sudo apt-get install -y your-desired-packages"
+      ]
+    }
+  ]
+}
+
+```
+
 Создаем скрипт для образа (на выбор Ubuntu или CentOS)
 
-Скрипт для Ubuntu-22.04 
+Скрипт для Ubuntu-22.04
 ```bash
 vim ./template-ubuntu22.sh
 ```
