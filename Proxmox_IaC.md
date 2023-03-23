@@ -19,6 +19,8 @@ pveum aclmod / -user terraform-prov@pve -role TerraformProv
 Устанавливаем packer
 - [Установка packer](https://developer.hashicorp.com/packer/downloads)
 
+Скачиваем iso образ ubuntu2204 и загружаем его в хранилище
+
 Создаем конфиг образа
 ```bash
 mkdir -p ./packer/ vim ./packer/ubuntu2204.json
