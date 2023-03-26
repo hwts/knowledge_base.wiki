@@ -1,16 +1,3 @@
-# Создание и передача токена для доступа к репозиториям gitlab
-
-Создание токена gitlab:
-
-Project_name > Settings > Repository > Deploy tokens
-Указать name,username и задать права
-
-Перевод username:password в токен осуществляется через base64:
-```
-echo -n "username:password" | base64
-```
-# Gitlab notes
-
 ### Gitlab + vault jwt example
 
 1. Включаем метод аунтификации jwt на сервере vault
@@ -102,4 +89,16 @@ terraform init \
   -backend-config=retry_wait_min=5
   ```
   [Ссылка на документацию](https://docs.gitlab.com/ee/user/infrastructure/iac/terraform_state.html)
+
+### Создание и передача токена для доступа к репозиториям gitlab
+
+Создание токена gitlab:
+
+Project_name > Settings > Repository > Deploy tokens
+Указать name,username и задать права
+
+Перевод username:password в токен осуществляется через base64:
+```
+echo -n "username:password" | base64
+```
 
