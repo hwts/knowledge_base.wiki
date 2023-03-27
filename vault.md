@@ -1,8 +1,8 @@
 # Vault install(рекомендуется установка c помощью пакетного менеджера)
 1. [Install vault](https://www.hashicorp.com/official-packaging-guide)
-2. Change /etc/hosts
+2. Change /etc/environment
 ```bash
-127.0.0.1 localhost vault
+sudo sh -c "echo 'VAULT_ADDR="https://vault:8200"' > /etc/environment"
 ```
 3. Change vault config /etc/vault/vault.hcl
 ```bash
