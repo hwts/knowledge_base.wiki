@@ -25,7 +25,6 @@ generate ssl certs with script
 ```bash
 #!/bin/bash
 
-VAULT_ADDR=http://127.0.0.1:8200
 VAULT_DNS=vault
 CERT_DIR=/etc/ssl/certs
 VAULT_CERT_DIR=/opt/vault/tls
