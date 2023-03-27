@@ -1,14 +1,10 @@
-# Vault install
+# Vault install(рекомендуется установка c помощью пакетного менеджера)
 1. [Install vault](https://www.hashicorp.com/official-packaging-guide)
 2. Change /etc/hosts
 ```bash
 127.0.0.1 localhost vault
 ```
-3. Change vault config
-```bash
-sudo vim /etc/vault/vault.hcl
-```
-Exemple with storage type - file
+3. Change vault config /etc/vault/vault.hcl
 ```bash
 ui = "true"
 disable_mlock = "true"
@@ -25,7 +21,29 @@ storage "file" {
   path = "/opt/vault/data"
 }
 ```bash
+generate ssl certs with script
+```bash
+#!/bin/bash
 
+VAULT_ADDR=http://127.0.0.1:8200
+VAULT_DNS=vault
+CERT_DIR=/etc/ssl/certs
+VAULT_CERT_DIR=/opt/vault/tls
+
+openssl req -x509 -nodes -newkey rsa:4096 -keyout $CERT_DIR/tls.key -out $CERT_DIR/tls.crt -days 3650 -subj "/CN=$VAULT_DNS" -extensions SAN -config <(cat /etc/ssl/openssl.cnf <(printf "[SAN]\nsubjectAltName=DNS:$VAULT_DNS")) -sha256
+
+cp $CERT_DIR/tls.crt $VAULT_CERT_DIR/
+cp $CERT_DIR/tls.key $VAULT_CERT_DIR/
+
+chmod 600 $VAULT_CERT_DIR/tls.crt $VAULT_CERT_DIR/tls.key
+chown vault:vault $VAULT_CERT_DIR/tls.crt $VAULT_CERT_DIR/tls.key
+```
+```bash
+sudo chmod +x ./vault_tls_create.sh && sudo bash ./vault_tls_create.sh
+```
+# Перезапускаем службу Vault, чтобы применить изменения конфигурации
+systemctl restart vault
+```
 sudo systemctl enable vault
 sudo systemctl start vault
 sudo systemctl status vault
