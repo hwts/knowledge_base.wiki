@@ -21,7 +21,6 @@ storage "file" {
   path = "/opt/vault/data"
 }
 ```
-```bash
 generate ssl certs with script
 ```bash
 #!/bin/bash
