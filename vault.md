@@ -4,7 +4,7 @@
 ```bash
 sudo sh -c "echo 'VAULT_ADDR="https://vault:8200"' >> /etc/environment"
 ```
-3. Change vault config /etc/vault/vault.hcl
+3. Change vault config /etc/vault.d/vault.hcl
 ```bash
 ui = "true"
 disable_mlock = "true"
@@ -21,7 +21,7 @@ storage "file" {
   path = "/opt/vault/data"
 }
 ```
-generate ssl certs with script
+generate ssl certs with script ./vault_tls_create.sh
 ```bash
 #!/bin/bash
 
