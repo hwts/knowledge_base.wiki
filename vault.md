@@ -2,7 +2,7 @@
 1. [Install vault](https://www.hashicorp.com/official-packaging-guide)
 2. Change /etc/environment
 ```bash
-sudo sh -c "echo 'VAULT_ADDR="https://vault:8200"' > /etc/environment"
+sudo sh -c "echo 'VAULT_ADDR="https://vault:8200"' >> /etc/environment"
 ```
 3. Change vault config /etc/vault/vault.hcl
 ```bash
