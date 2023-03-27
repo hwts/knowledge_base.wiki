@@ -4,4 +4,5 @@
 ```bash
 sudo systemctl enable vault
 sudo systemctl start vault
+sudo systemctl status vault
 ```
