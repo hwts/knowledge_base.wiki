@@ -39,7 +39,6 @@ EOF
 vault write auth/jwt/config \
     jwks_url="https://gitlab.itdog.ru/-/jwks" \
     bound_issuer="gitlab.itdog.ru"
-Success! Data written to: auth/jwt/config
 ```
 
 4. Добавляем .gitlab-ci.yml (в примере показано получение секретов в gitlab+ansible) на сервере gitlab
