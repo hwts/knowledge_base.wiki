@@ -40,10 +40,48 @@ chown vault:vault $VAULT_CERT_DIR/tls.crt $VAULT_CERT_DIR/tls.key
 ```bash
 sudo chmod +x ./vault_tls_create.sh && sudo bash ./vault_tls_create.sh
 ```
-# Перезапускаем службу Vault, чтобы применить изменения конфигурации
-systemctl restart vault
+# Управляем vault через terraform
+Создаем файлы:
+main.tf
+```bash
+terraform {
+  required_providers {
+          vault = {
+      source = "hashicorp/vault"
+      version = "3.14.0"
+    }
+  }
+}
+
+
+provider "vault" {
+  address = "https://vault:8200"
+}
 ```
-sudo systemctl enable vault
-sudo systemctl start vault
-sudo systemctl status vault
+resources.tf
+```bash
+resource "vault_generic_secret" "my_secret" {
+  path = "kv2/my_app/my_secret"
+  data_json = jsonencode({
+    username = "m2rer_asdasd"
+    password = "3my_password"
+  })
+}
 ```
+Скрыто экспортируем VAULT_TOKEN в файл
+```bash
+read -s VAULT_TOKEN && echo "$VAULT_TOKEN" > ~/vault_token 2>/dev/null
+```
+Выполняем команду для инициализации
+```bash
+terraform init
+```
+запускаем проверку и выполняем запись секретов на сервер vault
+```bash
+terraform validate
+terraform plan
+terraform apply
+```
+
+
+
