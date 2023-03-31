@@ -19,15 +19,15 @@ EOF
 ```
 3. Создаем роль для jwt на сервере vault
 ```bash
-vault write auth/jwt/role/role_name - <<EOF
+vault write auth/jwt/role/ROLE_NAME - <<EOF
 {
   "role_type": "jwt",
-  "policies": ["policy_name"],
+  "policies": ["POLICY_NAME"],
   "token_explicit_max_ttl": 60,
   "user_claim": "user_email",
   "bound_claims_type": "glob",
   "bound_claims": {
-    "project_id": "166",
+    "project_id": "PROJECT_ID",
     "ref_protected": "true",
     "ref_type": "branch",
     "ref": "main"
@@ -37,14 +37,19 @@ EOF
 ```
 ```bash
 vault write auth/jwt/config \
-    jwks_url="https://gitlab.itdog.ru/-/jwks" \
-    bound_issuer="gitlab.itdog.ru"
+    jwks_url="https://gitlab.EXAMPLE.COM/-/jwks" \
+    bound_issuer="gitlab.EXAMPLE.COM"
 ```
 
 4. Добавляем .gitlab-ci.yml (в примере показано получение секретов в gitlab+ansible) на сервере gitlab
 ```bash
 stages:
   - production
+
+.vault_vars: &vault_vars
+  - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=$VAULT_AUTH_ROLE jwt=$CI_JOB_JWT)"
+  - export TF_VAR_VAULT_ADDR=$VAULT_ADDR
+  - export TF_VAR_VAULT_TOKEN=$VAULT_TOKEN
 
 variables:
   IMAGE_NAME: dujehalepa/ansible:ubuntu
@@ -53,20 +58,9 @@ deploy_production:
   stage: production 
   image: $IMAGE_NAME
   script:
-  ### vault
-    - export VAULT_ADDR="https://vault.corp.aeroem.ru:8200"
-    - export VAULT_AUTH_ROLE=phone_sync
-    - export VAULT_CACERT=./roles/www_add_ca_trust/files/aeroem-ca-vault.crt
-    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=$VAULT_AUTH_ROLE jwt=$CI_JOB_JWT)"
-    - export ANSIBLE_USER_INVENTORY="$(vault kv get -field=ansible_user secrets/ansible/inventory )"
-    - export ANSIBLE_TOCKEN_INVENTORY="$(vault kv get -field=ansible_token secrets/ansible/inventory )"
-    - export ANSIBLE_HASHI_VAULT_ADDR="$VAULT_ADDR"
-    - export ANSIBLE_HASHI_VAULT_TOKEN="$VAULT_TOKEN"
-    - export ANSIBLE_HASHI_VAULT_AUTH_METHOD="jwt"
-    - export ANSIBLE_HASHI_VAULT_ROLE_ID="$VAULT_AUTH_ROLE"
-    - export ANSIBLE_HASHI_VAULT_JWT="$CI_JOB_JWT"
-    - export ANSIBLE_HASHI_VAULT_CA_CERT="$VAULT_CACERT"
-    - export ANSIBLE_CONFIG=$(pwd)
+    - *vault_vars
+    - export BACKEND_USERNAME="$(vault kv get -field=username kv2/prod/terraform-init )"
+    - echo $BACKEND_USERNAME
     when: always
 ```
 ### Gitlab Terraform backend
