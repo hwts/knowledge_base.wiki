@@ -113,7 +113,7 @@ qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-
 qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
 qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
-qm set ${VMID} --agent enabled=1 &&
+qm set ${VMID} --agent enabled=0 &&
 qm set ${VMID} --cpu "${CPU}" &&
 qm set ${VMID} --serial0 socket --vga serial0 &&
 qm template ${VMID} &&
