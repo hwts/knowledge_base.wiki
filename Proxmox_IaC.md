@@ -19,6 +19,7 @@ pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```bash
 vim /PATH/TO/STORAGE/snippets/vendor.yml
 ```
+vendor.yml
 ```bash
 #cloud-config
 package_upgrade: true
