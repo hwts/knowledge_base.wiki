@@ -15,6 +15,21 @@ pveum user add terraform-prov@pve --password <password>
 pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```
 
+# добавим сниппет для установки дополнительных пакетов и настройки системы
+```bash
+vim /PATH/TO/STORAGE/snippets/vendor.yml
+```
+```bash
+#cloud-config
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+  - locales-all
+  - packer
+runcmd:
+- systemctl enable qemu-guest-agent 
+- systemctl start qemu-guest-agent 
+```
 Создаем скрипт для образа (на выбор Ubuntu или CentOS)
 
 Скрипт для Ubuntu-22.04
@@ -30,6 +45,7 @@ vim ./template-ubuntu22.sh
 export IMAGENAME="jammy-server-cloudimg-amd64.img"
 export IMAGEURL="https://mirror.yandex.ru/ubuntu-cloud-images/jammy/current/"
 export STORAGE="local-btrfs"
+export SNIPPET_STORAGE="local-btrfs"
 export VMNAME="template-ubuntu2204"
 export VMID=700
 export VMMEM=2048
@@ -47,7 +63,8 @@ qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
 qm set ${VMID} --agent enabled=1 &&
 qm set ${VMID} --cpu "${CPU}" &&
-qm set ${VMID} --serial0 socket --vga serial0 &&
+qm set ${VMID} --serial0 socket &&
+qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" &&
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
@@ -63,6 +80,7 @@ vim ./template-centos9.sh
 export IMAGENAME="CentOS-Stream-9-Cloud.qcow2"
 export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/"
 export STORAGE="local-btrfs"
+export SNIPPET_STORAGE="local-btrfs"
 export VMNAME="template-CentOS-9"
 export VMID=701
 export CPU="host"
@@ -80,7 +98,8 @@ qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
 qm set ${VMID} --agent enabled=1 &&
 qm set ${VMID} --cpu "${CPU}" &&
-qm set ${VMID} --serial0 socket --vga serial0 &&
+qm set ${VMID} --serial0 socket &&
+qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" &&
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
@@ -98,6 +117,7 @@ vim ./template-debian11.sh
 export IMAGENAME="debian-11-generic-amd64.qcow2"
 export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/"
 export STORAGE="local-btrfs"
+export SNIPPET_STORAGE="local-btrfs"
 export VMNAME="template-Debian-11"
 export VMID=702
 export CPU="host"
@@ -115,7 +135,8 @@ qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
 qm set ${VMID} --agent enabled=0 &&
 qm set ${VMID} --cpu "${CPU}" &&
-qm set ${VMID} --serial0 socket --vga serial0 &&
+qm set ${VMID} --serial0 socket &&
+qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" &&
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
@@ -126,19 +147,6 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
 Образ готов
-
-# добавим снипет для запуска quemu-agent
-```bash
-vim /mnt/pve/storage/snippets/vendor.yml
-```
-```bash
-#cloud-config
-package_upgrade: true
-packages:
-  - qemu-guest-agent
-runcmd:
-- systemctl start qemu-guest-agent
-```
 
 # Настройка Terraform
 Docs:
