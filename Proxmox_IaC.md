@@ -15,7 +15,7 @@ pveum user add terraform-prov@pve --password <password>
 pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```
 
-# добавим сниппет для установки дополнительных пакетов и настройки системы
+Добавим сниппет для установки дополнительных пакетов и настройки системы
 ```bash
 vim /PATH/TO/STORAGE/snippets/vendor.yml
 ```
