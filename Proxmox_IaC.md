@@ -111,19 +111,52 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 vim ./template-debian11.sh
 ```
 ```bash
-## chat
-output "vm_id_chat" {
-  value = proxmox_vm_qemu.chat.vmid
-}
+# Download and create Debian 11 Cloud template for Proxmox 
 
-output "vm_name_chat" {
-  value = proxmox_vm_qemu.chat.name
-}
+export IMAGENAME="debian-11-generic-amd64.qcow2"
+export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/"
+export STORAGE="thin"
+export SNIPPET_STORAGE="local"
+export SNIPPET_FILE="/var/lib/vz/snippets/vendor.yml"
+export VMNAME="template-Debian-11"
+export VMID=706
+export CPU="host"
+export VMMEM=2048
+export VM_NETWORK="--net0 virtio,bridge=vmbr0"
 
-output "vm_ip_chat" {
-  value = proxmox_vm_qemu.chat.ipconfig0
-}
+#Create snippet vendor.yml
+cat > ${SNIPPET_FILE} << 'EOF'
+#cloud-config
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+  - locales-all
+runcmd:
+- systemctl enable qemu-guest-agent 
+- systemctl start qemu-guest-agent
+EOF
 
+#Create template
+if ! qm status ${VMID} &>/dev/null; then
+  if [ ! -f "${IMAGENAME}" ]; then
+    wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
+  fi
+qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
+qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
+qm set ${VMID} --scsihw virtio-scsi-pci --scsi0 ${STORAGE}:vm-${VMID}-disk-0 &&
+qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
+qm set ${VMID} --boot c --bootdisk virtio0 &&
+qm set ${VMID} -onboot 1 &&
+qm set ${VMID} --agent enabled=1 &&
+qm set ${VMID} --cpu "${CPU}" &&
+qm set ${VMID} --serial0 socket &&
+qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" && 
+qm template ${VMID} &&
+echo "TEMPLATE ${VMNAME} successfully created!"
+else
+  echo -e "TEMPLATE with VMID ${VMID} already exists. \n\
+Delete the vm and run the script again"
+fi
 ```
 Даем права на исполнение и запускаем создание образа
 ```bash
