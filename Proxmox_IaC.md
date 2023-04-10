@@ -26,7 +26,6 @@ package_upgrade: true
 packages:
   - qemu-guest-agent
   - locales-all
-  - packer
 runcmd:
 - systemctl enable qemu-guest-agent 
 - systemctl start qemu-guest-agent 
