@@ -30,80 +30,7 @@ runcmd:
 - systemctl enable qemu-guest-agent 
 - systemctl start qemu-guest-agent 
 ```
-Создаем скрипт для образа (на выбор Ubuntu или CentOS)
-
-Скрипт для Ubuntu-22.04
-```bash
-vim ./template-ubuntu22.sh
-```
-
-```bash
-#!/bin/bash
-
-# Download and create Ubuntu 22.04 Cloud template for Proxmox 
-
-export IMAGENAME="jammy-server-cloudimg-amd64.img"
-export IMAGEURL="https://mirror.yandex.ru/ubuntu-cloud-images/jammy/current/"
-export STORAGE="local-btrfs"
-export SNIPPET_STORAGE="local-btrfs"
-export VMNAME="template-ubuntu2204"
-export VMID=700
-export VMMEM=2048
-export VM_NETWORK="--net0 virtio,bridge=vmbr0"
-export CPU="kvm64"
-
-if [ ! -f "${IMAGENAME}" ]; then
-wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
-fi
-qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
-qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
-qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
-qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
-qm set ${VMID} --boot c --bootdisk virtio0 &&
-qm set ${VMID} -onboot 1 &&
-qm set ${VMID} --agent enabled=1 &&
-qm set ${VMID} --cpu "${CPU}" &&
-qm set ${VMID} --serial0 socket &&
-qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" &&
-qm template ${VMID} &&
-echo "TEMPLATE ${VMNAME} successfully created!"
-```
-Скрипт для CentOS-9 Stream ./template-centos.sh
-```bash
-vim ./template-centos9.sh
-```
-```bash
-#!/bin/bash
-
-# Download and create CentOS-9 Cloud template for Proxmox 
-
-export IMAGENAME="CentOS-Stream-9-Cloud.qcow2"
-export IMAGEURL="https://cloud.centos.org/centos/9-stream/x86_64/images/"
-export STORAGE="local-btrfs"
-export SNIPPET_STORAGE="local-btrfs"
-export VMNAME="template-CentOS-9"
-export VMID=701
-export CPU="host"
-export VMMEM=2048
-export VM_NETWORK="--net0 virtio,bridge=vmbr0"
-
-if [ ! -f "${IMAGENAME}" ]; then
-wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
-fi
-qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
-qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
-qm set ${VMID} --scsihw virtio-scsi-pci --virtio0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
-qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
-qm set ${VMID} --boot c --bootdisk virtio0 &&
-qm set ${VMID} -onboot 1 &&
-qm set ${VMID} --agent enabled=1 &&
-qm set ${VMID} --cpu "${CPU}" &&
-qm set ${VMID} --serial0 socket &&
-qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" &&
-qm template ${VMID} &&
-echo "TEMPLATE ${VMNAME} successfully created!"
-```
-Образ готов
+Создаем скрипт для образа 
 
 Скрипт для Debian 11./template-debian.sh
 ```bash
@@ -122,6 +49,7 @@ export VMID=706
 export CPU="host"
 export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
+export CI_IP="ip=192.168.2.188/24,gw=192.168.2.1"
 
 #Create snippet vendor.yml
 cat > ${SNIPPET_FILE} << 'EOF'
@@ -136,7 +64,6 @@ runcmd:
 EOF
 
 #Create template
-if ! qm status ${VMID} &>/dev/null; then
   if [ ! -f "${IMAGENAME}" ]; then
     wget -O ${IMAGENAME} --continue ${IMAGEURL}/${IMAGENAME}
   fi
@@ -150,12 +77,12 @@ qm set ${VMID} --agent enabled=1 &&
 qm set ${VMID} --cpu "${CPU}" &&
 qm set ${VMID} --serial0 socket &&
 qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" && 
+qm set ${VMID} --ipconfig0 $CI_IP
+qm start ${VMID}
+sleep 120
+qm stop ${VMID}
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
-else
-  echo -e "TEMPLATE with VMID ${VMID} already exists. \n\
-Delete the vm and run the script again"
-fi
 ```
 Даем права на исполнение и запускаем создание образа
 ```bash
