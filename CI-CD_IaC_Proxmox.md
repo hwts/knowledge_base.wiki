@@ -22,7 +22,7 @@ pveum user add terraform-prov@pve --password <password>
 pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```
 
-Создаем скрипт для образа 
+2. Создаем скрипт для образа 
 
 Скрипт для Debian 11./template-debian.sh
 ```bash
@@ -83,7 +83,7 @@ qm stop ${VMID}
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
-Даем права на исполнение и запускаем создание образа
+3. Даем права на исполнение и запускаем создание образа
 ```bash
 chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 ```
