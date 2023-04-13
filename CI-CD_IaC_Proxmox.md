@@ -146,7 +146,7 @@ terraform-prod:
   stage: terraform-prod
   trigger:
     include:
-      - "/terraform/prod/.gitlab-ci-terraform.yml"
+      - "terraform/prod/.gitlab-ci-terraform.yml"
     strategy: depend 
   rules:
     - changes:
