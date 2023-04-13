@@ -12,6 +12,22 @@
 - [Установка Proxmox](https://www.proxmox.com/en/proxmox-ve/get-started)
 - [Установка Vault](https://developer.hashicorp.com/vault/docs/install)
 - [Установка Gitlab](https://packages.gitlab.com/gitlab/gitlab-ce/install)
+Создать docker образ с установленными пакетами terraform,vault,ansible
+Dockerfile
+```
+FROM debian:stable-slim
+
+COPY ./bin/* /bin/
+RUN  export DEBIAN_FRONTEND=noninteractive \
+&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev python3-psycopg2 libpq-dev \
+&& pip install hvac \
+&& pip3 install ansible \
+&& ansible-galaxy collection install community.docker \
+&& rm -rf /var/lib/apt/lists/*
+
+CMD ansible --version
+
+```
 
 ### Proxmox
 После базовой установки Proxmox выполняем шаги:
