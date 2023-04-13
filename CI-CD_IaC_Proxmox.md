@@ -1,42 +1,39 @@
-# IaC Proxmox
+# IaC CI/CD Proxmox
 
 С чем будем работать:
 - Proxmox
-- terraform
+- Gitlab
+- Vault
+- Terraform
+- Docker
 
-## Proxmox install
-Устанавливаем Proxmox
+## Предварительные требования
+Необходимо установить и сконфигурировать сервера Proxmox Gitlab и Vault
 - [Установка Proxmox](https://www.proxmox.com/en/proxmox-ve/get-started)
+- [Установка Vault](https://developer.hashicorp.com/vault/docs/install)
+- [Установка Gitlab](https://about.gitlab.com/install/?version=ce)
 
-Создаем пользователя terraform-prov и назначаем еме права доступа
+### Proxmox
+После базовой установки Proxmox выполняем шаги:
+1. Создаем пользователя terraform-prov и назначаем права доступа
 ```bash
 pveum role add TerraformProv -privs "VM.Allocate VM.Clone VM.Config.CDROM VM.Config.CPU VM.Config.Cloudinit VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.Monitor VM.Audit VM.PowerMgmt Datastore.AllocateSpace Datastore.Audit"
 pveum user add terraform-prov@pve --password <password>
 pveum aclmod / -user terraform-prov@pve -role TerraformProv
 ```
 
-Добавим сниппет для установки дополнительных пакетов и настройки системы
-```bash
-vim /PATH/TO/STORAGE/snippets/vendor.yml
-```
-vendor.yml
-```bash
-#cloud-config
-package_upgrade: true
-packages:
-  - qemu-guest-agent
-  - locales-all
-runcmd:
-- systemctl enable qemu-guest-agent 
-- systemctl start qemu-guest-agent 
-```
 Создаем скрипт для образа 
 
 Скрипт для Debian 11./template-debian.sh
 ```bash
 vim ./template-debian11.sh
 ```
+```
+ВАЖНО! Сниппет файл обязательно должен иметь имя vendor.yml
+ВАЖНО! ip в переменной CI_IP должен иметь доступ в интернет для первоначальной установки пакетов 
+```
 ```bash
+#!/bin/bash
 # Download and create Debian 11 Cloud template for Proxmox 
 
 export IMAGENAME="debian-11-generic-amd64.qcow2"
@@ -50,6 +47,7 @@ export CPU="host"
 export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
 export CI_IP="ip=192.168.2.188/24,gw=192.168.2.1"
+export DNS="8.8.8.8"
 
 #Create snippet vendor.yml
 cat > ${SNIPPET_FILE} << 'EOF'
@@ -78,6 +76,7 @@ qm set ${VMID} --cpu "${CPU}" &&
 qm set ${VMID} --serial0 socket &&
 qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" && 
 qm set ${VMID} --ipconfig0 $CI_IP
+qm set ${VMID} --nameserver $DNS
 qm start ${VMID}
 sleep 120
 qm stop ${VMID}
@@ -86,11 +85,8 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 ```
 Даем права на исполнение и запускаем создание образа
 ```bash
-chmod +x ./template-ubuntu22.sh && sh ./template-ubuntu22.sh
 chmod +x ./template-debian11.sh && sh ./template-debian11.sh
-chmod +x ./template-centos9.sh && sh ./template-centos9.sh
 ```
-Образ готов
 
 # Настройка Terraform
 Docs:
