@@ -96,8 +96,8 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 - PROJECT_ID = 769
 - VAULT_ADDR = https://vault.exemple.com:8200
 - VAULT_AUTH_ROLE = ROLE_NAME
-## Terraform
-1. Создаем ```/terraform/prod/main.tf```
+# Terraform
+1. Создаем ```terraform/prod/main.tf```
 ```bash
 terraform {
   required_providers {
@@ -123,14 +123,14 @@ provider "proxmox" {
   pm_password     = data.vault_generic_secret.proxmox.data["api_pass"]
 }
 ```
-2. Создаем ```/terraform/prod/backend.tf```
+2. Создаем ```terraform/prod/backend.tf```
 ```bash
 terraform {
   backend "http" {
   }
 }
 ```
-3. Создаем ```/terraform/prod/data.tf```
+3. Создаем ```terraform/prod/data.tf```
 ```
 data "vault_generic_secret" "proxmox" {
   path = "PATH/TO/KV"
@@ -140,7 +140,7 @@ data "vault_generic_secret" "RESOURCE_NAME" {
   path = "PATH/TO/KV"  
 }
 ```
-4. Создаем ```/terraform/prod/vm-VMNAME.tf```
+4. Создаем ```terraform/prod/vm-VMNAME.tf```
 ```
 resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   name        = "vm-name"
