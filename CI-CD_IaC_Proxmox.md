@@ -21,7 +21,7 @@ ARG TERRAFORM_VERSION=1.0.11
 ARG VAULT_VERSION=1.9.0
 
 RUN export DEBIAN_FRONTEND=noninteractive \
-&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev curl unzip \
+&& apt-get update && apt-get install -qqy git openssh-client python3-pip curl unzip \
 && pip install hvac \
 && pip3 install ansible \
 && ansible-galaxy collection install community.docker \
