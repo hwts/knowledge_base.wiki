@@ -96,22 +96,7 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 - PROJECT_ID = 769
 - VAULT_ADDR = https://vault.exemple.com:8200
 - VAULT_AUTH_ROLE = ROLE_NAME
-3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
-```yml
-stages:
-  - terraform-prod
 
-terraform-prod:
-  stage: terraform-prod
-  trigger:
-    include:
-      - "terraform/prod/.gitlab-ci-terraform.yml"
-    strategy: depend 
-  rules:
-    - changes:
-        - "terraform/**/*"
-        - "ansible/**/*"
-```
 3. Создаем ```/terraform/prod/main.tf```
 ```bash
 terraform {
@@ -138,7 +123,23 @@ provider "proxmox" {
   pm_password     = data.vault_generic_secret.proxmox.data["api_pass"]
 }
 ```
-3. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
+3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
+```yml
+stages:
+  - terraform-prod
+
+terraform-prod:
+  stage: terraform-prod
+  trigger:
+    include:
+      - "terraform/prod/.gitlab-ci-terraform.yml"
+    strategy: depend 
+  rules:
+    - changes:
+        - "terraform/**/*"
+        - "ansible/**/*"
+```
+4. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
 ```yml
 default:
   tags:
