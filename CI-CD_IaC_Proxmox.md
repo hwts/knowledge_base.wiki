@@ -134,7 +134,142 @@ vault write auth/jwt/config \
 ```
 
 
-# Настройка Terraform
+# Gitlab
+
+1. Создаем новый проект
+2. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
+```yml
+stages:
+  - terraform-prod
+
+terraform-prod:
+  stage: terraform-prod
+  trigger:
+    include:
+      - "/terraform/prod/.gitlab-ci-terraform.yml"
+    strategy: depend 
+  rules:
+    - changes:
+        - "terraform/**/*"
+        - "ansible/**/*"
+```
+3. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
+```yml
+default:
+  tags:
+    - ci-runner
+
+image: $IMAGE_NAME
+
+variables:  
+  TF_ROOT: ${CI_PROJECT_DIR}/terraform/prod
+  ANSIBLE_ROOT: ${CI_PROJECT_DIR}/ansible
+
+stages:
+  - init
+  - validate
+  - plan
+  - apply
+  - inventory
+    
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - ${TF_ROOT}/.terraform
+    - ${TF_ROOT}/.terraform.lock.hcl
+
+.vault_vars: &vault_vars
+  - export VAULT_SKIP_VERIFY=true
+  - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=$VAULT_AUTH_ROLE jwt=$CI_JOB_JWT)"
+  - export BACKEND_USERNAME="$(vault kv get -field=username kv2/betting/prod/terraform-backend-init )"
+  - export BACKEND_TOKEN="$(vault kv get -field=token kv2/betting/prod/terraform-backend-init )"
+  - export TF_VAR_VAULT_ADDR=$VAULT_ADDR
+  - export TF_VAR_VAULT_TOKEN=$VAULT_TOKEN
+
+.vault_ansible_vars: &vault_ansible_vars
+  - export ANSIBLE_HASHI_VAULT_ADDR="$VAULT_ADDR"
+  - export ANSIBLE_HASHI_VAULT_TOKEN="$VAULT_TOKEN"
+  - export ANSIBLE_HASHI_VAULT_AUTH_METHOD="jwt"
+  - export ANSIBLE_HASHI_VAULT_ROLE_ID="$VAULT_AUTH_ROLE"
+  - export ANSIBLE_HASHI_VAULT_JWT="$CI_JOB_JWT"
+
+
+terraform_init:
+  stage: init
+  script:
+    - *vault_vars
+    - export TF_VAR_GITLAB_SERVER=$GITLAB_SERVER
+    - export TF_VAR_PROJECT_ID=$PROJECT_ID
+    - export TF_VAR_BACKEND_USERNAME=$BACKEND_USERNAME
+    - export TF_VAR_BACKEND_TOKEN=$BACKEND_TOKEN
+    # terraform init
+    - cd ${TF_ROOT}
+    - |
+      terraform init \
+      -backend-config=address=$GITLAB_SERVER/api/v4/projects/$PROJECT_ID/terraform/state/tfstate \
+      -backend-config=lock_address=$GITLAB_SERVER/api/v4/projects/$PROJECT_ID/terraform/state/tfstate/lock \
+      -backend-config=unlock_address=$GITLAB_SERVER/api/v4/projects/$PROJECT_ID/terraform/state/tfstate/lock \
+      -backend-config=username=$BACKEND_USERNAME \
+      -backend-config=password=$BACKEND_TOKEN \
+      -backend-config=lock_method=POST \
+      -backend-config=unlock_method=DELETE \
+      -backend-config=retry_wait_min=5
+  rules:
+    - when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+
+terraform_validate:
+  stage: validate
+  script:
+    - terraform validate
+  rules:
+    - when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+terraform_plan:
+  stage: plan
+  script:
+    - *vault_vars
+    - cd ${TF_ROOT}
+    - terraform plan
+  needs:
+    - terraform_validate
+  rules:
+    - when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+terraform_apply:
+  stage: apply
+  script:
+    - *vault_vars
+    - cd ${TF_ROOT}
+    # - export TF_LOG=DEBUG
+    - terraform apply -auto-approve
+    - terraform output -json > ${ANSIBLE_ROOT}/output.json
+  artifacts:
+    paths:
+      - ${ANSIBLE_ROOT}/output.json 
+  needs:
+    - terraform_plan
+  rules:
+    - when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+inventory:
+  stage: inventory
+  script:
+    - *vault_vars
+    - *vault_ansible_vars
+    - cd ${ANSIBLE_ROOT}
+    - ansible-playbook ./site-tf-parsing.yml -e "include_vars=prod_vars.yml" 
+  needs:
+    - terraform_apply
+  rules:
+    - when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+```
+
 Docs:
 - https://registry.terraform.io
 - https://www.terraform.io
