@@ -89,7 +89,6 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 ```
 
 # Gitlab
-
 1. Создаем новый проект
 2. Устанавливаем переменные ci/cd Settings > CI/CD > Variables
 - GITLAB_SERVER = https://gitlab.exemple.com
@@ -112,6 +111,32 @@ terraform-prod:
     - changes:
         - "terraform/**/*"
         - "ansible/**/*"
+```
+3. Создаем ```/terraform/prod/main.tf```
+```bash
+terraform {
+  required_providers {
+    proxmox = {
+      source  = "telmate/proxmox"
+      version = "2.9.11"
+    }
+    vault = {
+      source = "hashicorp/vault"
+      version = "3.14.0"
+    }
+  }
+}
+
+provider "vault" {
+  skip_tls_verify = false
+}
+
+provider "proxmox" {
+  pm_tls_insecure = true
+  pm_api_url      = data.vault_generic_secret.proxmox.data["api_url"]
+  pm_user         = data.vault_generic_secret.proxmox.data["api_user"]
+  pm_password     = data.vault_generic_secret.proxmox.data["api_pass"]
+}
 ```
 3. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
 ```yml
