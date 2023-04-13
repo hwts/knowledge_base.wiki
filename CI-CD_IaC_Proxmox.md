@@ -161,7 +161,8 @@ default:
 
 image: $IMAGE_NAME
 
-variables:  
+variables:
+  MAIN_BRANCH: "main"  
   TF_ROOT: ${CI_PROJECT_DIR}/terraform/prod
   ANSIBLE_ROOT: ${CI_PROJECT_DIR}/ansible
 
@@ -181,10 +182,10 @@ cache:
 .vault_vars: &vault_vars
   - export VAULT_SKIP_VERIFY=true
   - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=$VAULT_AUTH_ROLE jwt=$CI_JOB_JWT)"
-  - export BACKEND_USERNAME="$(vault kv get -field=username kv2/betting/prod/terraform-backend-init )"
-  - export BACKEND_TOKEN="$(vault kv get -field=token kv2/betting/prod/terraform-backend-init )"
   - export TF_VAR_VAULT_ADDR=$VAULT_ADDR
   - export TF_VAR_VAULT_TOKEN=$VAULT_TOKEN
+  - export BACKEND_USERNAME="$(vault kv get -field=username PATH/TO/KV )" # Вставьте свои значения
+  - export BACKEND_TOKEN="$(vault kv get -field=token PATH/TO/KV )" # Вставьте свои значения
 
 .vault_ansible_vars: &vault_ansible_vars
   - export ANSIBLE_HASHI_VAULT_ADDR="$VAULT_ADDR"
@@ -216,7 +217,7 @@ terraform_init:
       -backend-config=retry_wait_min=5
   rules:
     - when: always
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 
 
 terraform_validate:
@@ -225,7 +226,7 @@ terraform_validate:
     - terraform validate
   rules:
     - when: always
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 
 terraform_plan:
   stage: plan
@@ -237,7 +238,7 @@ terraform_plan:
     - terraform_validate
   rules:
     - when: always
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 
 terraform_apply:
   stage: apply
@@ -254,7 +255,7 @@ terraform_apply:
     - terraform_plan
   rules:
     - when: manual
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 
 inventory:
   stage: inventory
@@ -267,7 +268,7 @@ inventory:
     - terraform_apply
   rules:
     - when: always
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 ```
 
 Docs:
