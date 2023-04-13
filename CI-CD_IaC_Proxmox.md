@@ -137,7 +137,13 @@ vault write auth/jwt/config \
 # Gitlab
 
 1. Создаем новый проект
-2. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
+2. Устанавливаем переменные ci/cd Settings > CI/CD > Variables
+- GITLAB_SERVER = https://gitlab.exemple.com
+- IMAGE_NAME = dujehalepa/tf-ansible-vault
+- PROJECT_ID = 769
+- VAULT_ADDR = https://vault.exemple.com:8200
+- VAULT_AUTH_ROLE = ROLE_NAME
+3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
 stages:
   - terraform-prod
