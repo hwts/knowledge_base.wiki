@@ -11,7 +11,7 @@
 Необходимо установить и сконфигурировать сервера Proxmox Gitlab и Vault
 - [Установка Proxmox](https://www.proxmox.com/en/proxmox-ve/get-started)
 - [Установка Vault](https://developer.hashicorp.com/vault/docs/install)
-- [Установка Gitlab](https://about.gitlab.com/install/?version=ce)
+- [Установка Gitlab](https://packages.gitlab.com/gitlab/gitlab-ce/install)
 
 ### Proxmox
 После базовой установки Proxmox выполняем шаги:
