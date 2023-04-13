@@ -17,13 +17,14 @@ Dockerfile
 ```
 FROM debian:stable-slim
 
-ARG TERRAFORM_VERSION=1.0.11
-ARG VAULT_VERSION=1.9.0
+ARG TERRAFORM_VERSION=1.4.5
+ARG VAULT_VERSION=1.13.1
 
 RUN export DEBIAN_FRONTEND=noninteractive \
-&& apt-get update && apt-get install -qqy git openssh-client python3-pip curl unzip \
-&& pip install hvac \
-&& pip3 install ansible \
+&& apt-get update \
+&& apt-get install -qqy --no-install-recommends git openssh-client python3-pip curl unzip \
+&& pip install --no-cache-dir hvac \
+&& pip3 install --no-cache-dir ansible \
 && ansible-galaxy collection install community.docker \
 && curl -L -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
 && unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
@@ -34,9 +35,12 @@ RUN export DEBIAN_FRONTEND=noninteractive \
 && chmod +x /usr/local/bin/terraform \
 && chmod +x /usr/local/bin/vault \
 && rm terraform_${TERRAFORM_VERSION}_linux_amd64.zip vault_${VAULT_VERSION}_linux_amd64.zip \
+&& apt-get autoremove -qqy curl unzip \
+&& apt-get clean \
 && rm -rf /var/lib/apt/lists/*
 
 CMD ansible --version && terraform -version && vault -version
+
 ```
 
 ### Proxmox
