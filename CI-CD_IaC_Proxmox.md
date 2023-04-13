@@ -124,7 +124,7 @@ provider "proxmox" {
 }
 ```
 2. Создаем ```/terraform/prod/backend.tf```
-```
+```bash
 terraform {
   backend "http" {
   }
@@ -141,6 +141,7 @@ data "vault_generic_secret" "RESOURCE_NAME" {
 }
 ```
 4. Создаем ```/terraform/prod/vm-VMNAME.tf```
+```
 resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   name        = "vm-name"
   vmid        = "150"
