@@ -19,13 +19,15 @@ FROM debian:stable-slim
 
 ARG TERRAFORM_VERSION=1.4.5
 ARG VAULT_VERSION=1.13.1
+ARG HVAC_VERSION=1.1.0
+ARG ANSIBLE_VERSION=7.4.0
+ARG COMMUNITY_DOCKER_VERSION=1.12.0
 
 RUN export DEBIAN_FRONTEND=noninteractive \
 && apt-get update \
 && apt-get install -qqy --no-install-recommends git openssh-client python3-pip curl unzip \
-&& pip install --no-cache-dir hvac \
-&& pip3 install --no-cache-dir ansible \
-&& ansible-galaxy collection install community.docker \
+&& pip install --no-cache-dir hvac==${HVAC_VERSION} \
+&& pip3 install --no-cache-dir ansible==${ANSIBLE_VERSION} \
 && curl -L -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
 && unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
 && mv terraform /usr/local/bin/ \
