@@ -104,7 +104,7 @@ path "PATH/TO/KV" {
   capabilities = [ "read" ]
 }
   
-path "secrets/ansible/inventory" {
+path "PATH/TO/KV" {
   capabilities = [ "read" ]
 }
 EOF
