@@ -186,8 +186,7 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   ciuser     = data.vault_generic_secret.betting-gw-prod-ws.data["ci_user"]
   cipassword = data.vault_generic_secret.betting-gw-prod-ws.data["ci_pass"]
   sshkeys    = data.vault_generic_secret.betting-gw-prod-ws.data["ci_ssh_pub"]
-  ipconfig0  = "ip=185.180.220.18/24,gw=185.180.220.254"
-  ipconfig1  = "ip=10.42.2.254/24"
+  ipconfig0  = "ip=192.168.2.174/24,gw=192.168.2.1"
   nameserver = "8.8.8.8 1.1.1.1"
 }
 
