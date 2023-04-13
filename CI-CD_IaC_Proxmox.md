@@ -96,8 +96,8 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 - PROJECT_ID = 769
 - VAULT_ADDR = https://vault.exemple.com:8200
 - VAULT_AUTH_ROLE = ROLE_NAME
-
-3. Создаем ```/terraform/prod/main.tf```
+## Terraform
+1. Создаем ```/terraform/prod/main.tf```
 ```bash
 terraform {
   required_providers {
@@ -123,6 +123,82 @@ provider "proxmox" {
   pm_password     = data.vault_generic_secret.proxmox.data["api_pass"]
 }
 ```
+2. Создаем ```/terraform/prod/backend.tf```
+```
+terraform {
+  backend "http" {
+  }
+}
+```
+3. Создаем ```/terraform/prod/data.tf```
+```
+data "vault_generic_secret" "proxmox" {
+  path = "PATH/TO/KV"
+}
+
+data "vault_generic_secret" "RESOURCE_NAME" {
+  path = "PATH/TO/KV"  
+}
+```
+4. Создаем ```/terraform/prod/vm-VMNAME.tf```
+resource "proxmox_vm_qemu" "RESOURCE-NAME" {
+  name        = "vm-name"
+  vmid        = "150"
+  target_node = "NODE_NAME"
+  clone       = "TEMPLATE-NAME"
+  os_type     = "cloud-init"
+  
+  #Settings
+  onboot = true
+  boot   = "order=scsi0"
+  agent  = 0
+  
+  #Hardware
+  cores   = 2
+  sockets = 1
+  cpu     = "kvm64"
+  memory  = 4096
+  scsihw  = "virtio-scsi-pci"
+  
+  disk {
+    type     = "scsi"
+    size     = "30G"
+    storage  = "thin"
+    cache    = "writeback"
+    iothread = 1
+  }
+  
+  network {
+    bridge = "vmbr0"
+    model  = "virtio"
+    tag    = "-1"
+  }
+  
+  network {
+    bridge = "vmbr1"
+    model  = "virtio"
+    tag    = "-1"
+  }
+  
+  #cloudint
+  cicustom   = "vendor=local:snippets/vendor.yml"
+  ciuser     = data.vault_generic_secret.betting-gw-prod-ws.data["ci_user"]
+  cipassword = data.vault_generic_secret.betting-gw-prod-ws.data["ci_pass"]
+  sshkeys    = data.vault_generic_secret.betting-gw-prod-ws.data["ci_ssh_pub"]
+  ipconfig0  = "ip=185.180.220.18/24,gw=185.180.220.254"
+  ipconfig1  = "ip=10.42.2.254/24"
+  nameserver = "8.8.8.8 1.1.1.1"
+}
+
+output "betting-gw-prod-ws" {
+  value = {
+    name     = proxmox_vm_qemu.betting-gw-prod-ws.name
+    ip       = regex("ip=(\\d+.\\d+.\\d+.\\d+)", proxmox_vm_qemu.betting-gw-prod-ws.ipconfig0)[0]
+    ssh_port = "10${proxmox_vm_qemu.betting-gw-prod-ws.vmid}"
+  }
+}
+```
+
 3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
 stages:
