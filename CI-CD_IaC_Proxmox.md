@@ -248,8 +248,8 @@ path "PATH/TO/KV" {
   capabilities = [ "read" ]
 }
   
-path "PATH/TO/KV" {
-  capabilities = [ "read" ]
+path "auth/token/create" {
+  capabilities = [ "update" ]
 }
 EOF
 ```
