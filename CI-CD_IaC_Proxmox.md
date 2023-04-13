@@ -87,52 +87,6 @@ echo "TEMPLATE ${VMNAME} successfully created!"
 ```bash
 chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 ```
-# Vault
-
-1. Включаем метод аунтификации jwt на сервере vault
-```bash
-vault auth enable jwt
-```
-
-2. Создаем политику доступа на сервере vault
-```
-Важно! Если используется kv версии 2 то путь должен быть "PATH/data/TO/KV"
-```
-```bash
-vault policy write POLICY_NAME - <<EOF                
-path "PATH/TO/KV" {
-  capabilities = [ "read" ]
-}
-  
-path "PATH/TO/KV" {
-  capabilities = [ "read" ]
-}
-EOF
-```
-3. Создаем роль для jwt на сервере vault
-```bash
-vault write auth/jwt/role/ROLE_NAME - <<EOF
-{
-  "role_type": "jwt",
-  "policies": ["POLICY_NAME"],
-  "token_explicit_max_ttl": 60,
-  "user_claim": "user_email",
-  "bound_claims_type": "glob",
-  "bound_claims": {
-    "project_id": "PROJECT_ID",
-    "ref_protected": "true",
-    "ref_type": "branch",
-    "ref": "main"
-  }
-}
-EOF
-```
-```bash
-vault write auth/jwt/config \
-    jwks_url="https://gitlab.EXAMPLE.COM/-/jwks" \
-    bound_issuer="gitlab.EXAMPLE.COM"
-```
-
 
 # Gitlab
 
@@ -275,6 +229,52 @@ inventory:
   rules:
     - when: always
     - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
+```
+
+# Vault
+
+1. Включаем метод аунтификации jwt на сервере vault
+```bash
+vault auth enable jwt
+```
+
+2. Создаем политику доступа на сервере vault
+```
+Важно! Если используется kv версии 2 то путь должен быть "PATH/data/TO/KV"
+```
+```bash
+vault policy write POLICY_NAME - <<EOF                
+path "PATH/TO/KV" {
+  capabilities = [ "read" ]
+}
+  
+path "PATH/TO/KV" {
+  capabilities = [ "read" ]
+}
+EOF
+```
+3. Создаем роль для jwt на сервере vault
+```bash
+vault write auth/jwt/role/ROLE_NAME - <<EOF
+{
+  "role_type": "jwt",
+  "policies": ["POLICY_NAME"],
+  "token_explicit_max_ttl": 60,
+  "user_claim": "user_email",
+  "bound_claims_type": "glob",
+  "bound_claims": {
+    "project_id": "PROJECT_ID",
+    "ref_protected": "true",
+    "ref_type": "branch",
+    "ref": "main"
+  }
+}
+EOF
+```
+```bash
+vault write auth/jwt/config \
+    jwks_url="https://gitlab.EXAMPLE.COM/-/jwks" \
+    bound_issuer="gitlab.EXAMPLE.COM"
 ```
 
 Docs:
