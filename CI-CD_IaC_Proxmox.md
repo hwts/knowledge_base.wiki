@@ -17,16 +17,26 @@ Dockerfile
 ```
 FROM debian:stable-slim
 
-COPY ./bin/* /bin/
-RUN  export DEBIAN_FRONTEND=noninteractive \
-&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev \
+ARG TERRAFORM_VERSION=1.0.11
+ARG VAULT_VERSION=1.9.0
+
+RUN export DEBIAN_FRONTEND=noninteractive \
+&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev curl unzip \
 && pip install hvac \
 && pip3 install ansible \
 && ansible-galaxy collection install community.docker \
+&& curl -L -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
+&& unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
+&& mv terraform /usr/local/bin/ \
+&& curl -L -o vault_${VAULT_VERSION}_linux_amd64.zip https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_linux_amd64.zip \
+&& unzip vault_${VAULT_VERSION}_linux_amd64.zip \
+&& mv vault /usr/local/bin/ \
+&& chmod +x /usr/local/bin/terraform \
+&& chmod +x /usr/local/bin/vault \
+&& rm terraform_${TERRAFORM_VERSION}_linux_amd64.zip vault_${VAULT_VERSION}_linux_amd64.zip \
 && rm -rf /var/lib/apt/lists/*
 
-CMD ansible --version
-
+CMD ansible --version && terraform -version && vault -version
 ```
 
 ### Proxmox
