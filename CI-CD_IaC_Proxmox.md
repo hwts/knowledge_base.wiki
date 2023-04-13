@@ -19,7 +19,7 @@ FROM debian:stable-slim
 
 COPY ./bin/* /bin/
 RUN  export DEBIAN_FRONTEND=noninteractive \
-&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev python3-psycopg2 libpq-dev \
+&& apt-get update && apt-get install -qqy git openssh-client python3-pip python3-dev \
 && pip install hvac \
 && pip3 install ansible \
 && ansible-galaxy collection install community.docker \
