@@ -196,8 +196,6 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME" {
     type     = "scsi"
     size     = "30G"
     storage  = "thin"
-    cache    = "writeback"
-    iothread = 1
   }
   
   network {
@@ -214,9 +212,9 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   
   #cloudint
   cicustom   = "vendor=local:snippets/vendor.yml"
-  ciuser     = data.vault_generic_secret.betting-gw-prod-ws.data["ci_user"]
-  cipassword = data.vault_generic_secret.betting-gw-prod-ws.data["ci_pass"]
-  sshkeys    = data.vault_generic_secret.betting-gw-prod-ws.data["ci_ssh_pub"]
+  ciuser     = data.vault_generic_secret.RESOURCE-NAME.data["ci_user"]
+  cipassword = data.vault_generic_secret.RESOURCE-NAME.data["ci_pass"]
+  sshkeys    = data.vault_generic_secret.RESOURCE-NAME.data["ci_ssh_pub"]
   ipconfig0  = "ip=192.168.2.174/24,gw=192.168.2.1"
   nameserver = "8.8.8.8 1.1.1.1"
 }
@@ -229,6 +227,58 @@ output "betting-gw-prod-ws" {
   }
 }
 ```
+4. Создаем ```terraform/prod/vm-VMNAME2.tf```
+resource "proxmox_vm_qemu" "RESOURCE-NAME" {
+  count       = 3
+  name        = "RESOURCE-NAME-n${count.index + 1}-ws"
+  vmid        = "${count.index + 160}"
+  target_node = "betting-prod-pve-ws"
+  clone       = "template-Debian-11"
+  os_type     = "cloud-init"
+  
+  #Settings
+  onboot = true
+  boot   = "order=scsi0"
+  agent  = 0
+  
+  #Hardware
+  cores   = 8
+  sockets = 1
+  cpu     = "kvm64"
+  memory  = 8192
+  scsihw  = "virtio-scsi-pci"
+  
+  disk {
+    type     = "scsi"
+    size     = "100G"
+    storage  = "thin"
+  }
+  
+  network {
+    bridge = "vmbr1"
+    model  = "virtio"
+    tag    = "-1"
+  }
+  
+  #cloudint
+  cicustom   = "vendor=local:snippets/vendor.yml"
+  ciuser     = data.vault_generic_secret.RESOURCE-NAME.data["ci_user"]
+  cipassword = data.vault_generic_secret.RESOURCE-NAME.data["ci_pass"]
+  sshkeys    = data.vault_generic_secret.RESOURCE-NAME.data["ci_ssh_pub"]
+  ipconfig0  = "ip=10.42.2.${count.index + 2}/24,gw=10.42.2.1"
+  nameserver = "8.8.8.8 1.1.1.1"
+}
+
+output "OUTPUT-NAME" {
+  value = [
+    for i in proxmox_vm_qemu.RESOURCE-NAME : {
+      name     = i.name
+      ip       = regex("ip=(\\d+.\\d+.\\d+.\\d+)", i.ipconfig0)[0]
+      ssh_port = "10${i.vmid}"
+    }
+  ]
+}
+
 
 3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
