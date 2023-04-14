@@ -284,12 +284,13 @@ output "OUTPUT-NAME" {
 
 # Vault
 
-1. Включаем метод аунтификации jwt на сервере vault
+1. заполняем Vault нужными секретами
+2. Включаем метод аунтификации jwt на сервере vault
 ```bash
 vault auth enable jwt
 ```
 
-2. Создаем политику доступа на сервере vault
+3. Создаем политику доступа на сервере vault
 ```
 Важно! Если используется kv версии 2 то путь должен быть "PATH/data/TO/KV"
 ```
@@ -344,7 +345,6 @@ terraform-prod:
   rules:
     - changes:
         - "terraform/**/*"
-        - "ansible/**/*"
 ```
 2. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
 ```yml
@@ -357,14 +357,12 @@ image: $IMAGE_NAME
 variables:
   MAIN_BRANCH: "main"  
   TF_ROOT: ${CI_PROJECT_DIR}/terraform/prod
-  ANSIBLE_ROOT: ${CI_PROJECT_DIR}/ansible
 
 stages:
   - init
   - validate
   - plan
   - apply
-  - inventory
     
 cache:
   key: "${CI_COMMIT_REF_SLUG}"
@@ -379,14 +377,6 @@ cache:
   - export TF_VAR_VAULT_TOKEN=$VAULT_TOKEN
   - export BACKEND_USERNAME="$(vault kv get -field=username PATH/TO/KV )" # Вставьте свои значения
   - export BACKEND_TOKEN="$(vault kv get -field=token PATH/TO/KV )" # Вставьте свои значения
-
-.vault_ansible_vars: &vault_ansible_vars
-  - export ANSIBLE_HASHI_VAULT_ADDR="$VAULT_ADDR"
-  - export ANSIBLE_HASHI_VAULT_TOKEN="$VAULT_TOKEN"
-  - export ANSIBLE_HASHI_VAULT_AUTH_METHOD="jwt"
-  - export ANSIBLE_HASHI_VAULT_ROLE_ID="$VAULT_AUTH_ROLE"
-  - export ANSIBLE_HASHI_VAULT_JWT="$CI_JOB_JWT"
-
 
 terraform_init:
   stage: init
