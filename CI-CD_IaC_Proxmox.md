@@ -8,13 +8,11 @@
 - Docker
 
 ## Предварительные требования
-Необходимо установить и сконфигурировать сервера Proxmox Gitlab и Vault
-- [Установка Proxmox](https://www.proxmox.com/en/proxmox-ve/get-started)
-- [Установка Vault](https://developer.hashicorp.com/vault/docs/install)
-- [Установка Gitlab](https://packages.gitlab.com/gitlab/gitlab-ce/install)
-
-Создать docker образ с установленными пакетами terraform,vault,ansible
-Dockerfile
+- [Установить Proxmox](https://www.proxmox.com/en/proxmox-ve/get-started)
+- [Установить Vault](https://developer.hashicorp.com/vault/docs/install)
+- [Установить Gitlab](https://packages.gitlab.com/gitlab/gitlab-ce/install)
+- Создать docker образ с установленными пакетами terraform,vault,ansible
+Пример Dockerfile
 ```
 FROM debian:stable-slim
 
