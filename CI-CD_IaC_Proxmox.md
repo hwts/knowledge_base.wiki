@@ -98,7 +98,7 @@ EOF
   fi
 qm create ${VMID} --name ${VMNAME} --memory ${VMMEM} ${VM_NETWORK} &&
 qm importdisk ${VMID} ${IMAGENAME} ${STORAGE} &&
-qm set ${VMID} --scsihw virtio-scsi-pci --scsi0 ${STORAGE}:vm-${VMID}-disk-0 &&
+qm set ${VMID} --scsihw virtio-scsi-pci --scsi0 ${STORAGE}:${VMID}/vm-${VMID}-disk-0.raw &&
 qm set ${VMID} --ide2 ${STORAGE}:cloudinit &&
 qm set ${VMID} --boot c --bootdisk virtio0 &&
 qm set ${VMID} -onboot 1 &&
