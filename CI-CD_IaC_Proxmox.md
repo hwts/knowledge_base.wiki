@@ -228,6 +228,7 @@ output "OUTPUT_NAME" {
 }
 ```
 4. Создаем ```terraform/prod/vm-VMNAME2.tf```
+```
 resource "proxmox_vm_qemu" "RESOURCE-NAME2" {
   count       = 3
   name        = "RESOURCE-NAME2-n${count.index + 1}-ws"
@@ -279,6 +280,55 @@ output "OUTPUT-NAME" {
   ]
 }
 ```
+
+
+# Vault
+
+1. Включаем метод аунтификации jwt на сервере vault
+```bash
+vault auth enable jwt
+```
+
+2. Создаем политику доступа на сервере vault
+```
+Важно! Если используется kv версии 2 то путь должен быть "PATH/data/TO/KV"
+```
+```bash
+vault policy write POLICY_NAME - <<EOF                
+path "PATH/TO/KV" {
+  capabilities = [ "read" ]
+}
+  
+path "auth/token/create" {
+  capabilities = [ "update" ]
+}
+EOF
+```
+3. Создаем роль для jwt на сервере vault
+```bash
+vault write auth/jwt/role/ROLE_NAME - <<EOF
+{
+  "role_type": "jwt",
+  "policies": ["POLICY_NAME"],
+  "token_explicit_max_ttl": 60,
+  "user_claim": "user_email",
+  "bound_claims_type": "glob",
+  "bound_claims": {
+    "project_id": "PROJECT_ID",
+    "ref_protected": "true",
+    "ref_type": "branch",
+    "ref": "main"
+  }
+}
+EOF
+```
+```bash
+vault write auth/jwt/config \
+    jwks_url="https://gitlab.EXAMPLE.COM/-/jwks" \
+    bound_issuer="gitlab.EXAMPLE.COM"
+```
+
+### Gitlab
 
 3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
@@ -390,249 +440,9 @@ terraform_apply:
     - cd ${TF_ROOT}
     # - export TF_LOG=DEBUG
     - terraform apply -auto-approve
-    - terraform output -json > ${ANSIBLE_ROOT}/output.json
-  artifacts:
-    paths:
-      - ${ANSIBLE_ROOT}/output.json 
   needs:
     - terraform_plan
   rules:
     - when: manual
     - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
-
-inventory:
-  stage: inventory
-  script:
-    - *vault_vars
-    - *vault_ansible_vars
-    - cd ${ANSIBLE_ROOT}
-    - ansible-playbook ./site-tf-parsing.yml -e "include_vars=prod_vars.yml" 
-  needs:
-    - terraform_apply
-  rules:
-    - when: always
-    - if: '$CI_COMMIT_BRANCH == $MAIN_BRANCH'
 ```
-
-# Vault
-
-1. Включаем метод аунтификации jwt на сервере vault
-```bash
-vault auth enable jwt
-```
-
-2. Создаем политику доступа на сервере vault
-```
-Важно! Если используется kv версии 2 то путь должен быть "PATH/data/TO/KV"
-```
-```bash
-vault policy write POLICY_NAME - <<EOF                
-path "PATH/TO/KV" {
-  capabilities = [ "read" ]
-}
-  
-path "auth/token/create" {
-  capabilities = [ "update" ]
-}
-EOF
-```
-3. Создаем роль для jwt на сервере vault
-```bash
-vault write auth/jwt/role/ROLE_NAME - <<EOF
-{
-  "role_type": "jwt",
-  "policies": ["POLICY_NAME"],
-  "token_explicit_max_ttl": 60,
-  "user_claim": "user_email",
-  "bound_claims_type": "glob",
-  "bound_claims": {
-    "project_id": "PROJECT_ID",
-    "ref_protected": "true",
-    "ref_type": "branch",
-    "ref": "main"
-  }
-}
-EOF
-```
-```bash
-vault write auth/jwt/config \
-    jwks_url="https://gitlab.EXAMPLE.COM/-/jwks" \
-    bound_issuer="gitlab.EXAMPLE.COM"
-```
-
-Docs:
-- https://registry.terraform.io
-- https://www.terraform.io
-- https://cloud.yandex.com/en/docs/tutorials/infrastructure-management/terraform-quickstart
-
-### Смена репозитроия
- Если оффициальный репозиторий не доступен отредактируйте файл конфигурации ~/.terraformrc
-```bash
-vim ~/.terraformrc
-```
-2. Вставьте репозиторий Яндекса
-```bash
-provider_installation {
-  network_mirror {
-    url = "https://terraform-mirror.yandexcloud.net/"
-    include = ["registry.terraform.io/*/*"]
-  }
-  direct {
-    exclude = ["registry.terraform.io/*/*"]
-  }
-}
-```
-
-Создаем файлы конфигурации
-```bash
-vim ./main.tf
-```
-Содержание main.tf
-```bash
-terraform {
-  required_providers {
-    proxmox = {
-      source  = "telmate/proxmox"
-      version = ">=2.9.11"
-    }
-  }
-}
-
-provider "proxmox" {
-  pm_tls_insecure = true
-  pm_api_url      = var.api_url
-  pm_user         = var.api_user
-  pm_password     = var.api_pass
-  pm_otp          = ""
-}
-Содержание resource.tf
-```bash
-### elk-test
-resource "proxmox_vm_qemu" "elk-test" {
-  count       = 3 
-  name        = "elk${count.index + 1}-test"
-  target_node = "pve-test"
-  clone       = "template-Debian-11"
-  os_type     = "cloud-init"
-  #Settings
-  onboot = true
-  boot   = "order=virtio0"
-  agent  = 1
-  # Hardware
-  cores   = 2
-  sockets = 1
-  cpu     = "kvm64"
-  memory  = 8196
-  scsihw  = "virtio-scsi-pci"
-  disk {
-    size    = "10G"
-    storage = "local-btrfs"
-    type    = "virtio"
-  }
-  network {
-    bridge = "vmbr0"
-    model  = "virtio"
-    tag    = "-1"
-  }
-
-  cicustom = "vendor=local:snippets/vendor.yml"
-  #cloudint
-  ciuser     = var.ssh_user_elk-test
-  cipassword = var.ssh_pass_elk-test
-  nameserver = "8.8.8.8"
-  sshkeys    = <<-EOT
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQ...
-    EOT
-  ipconfig0  = "ip=192.168.2.2${count.index + 30}/24,gw=192.168.2.1"
-}
-
-### elk
-resource "proxmox_vm_qemu" "vm-test" {
-  count       = 3 
-  name        = "vm-test"
-  target_node = "pve-test"
-  clone       = "template-Debian-11"
-  os_type     = "cloud-init"
-  #Settings
-  onboot = true
-  boot   = "order=virtio0"
-  agent  = 1
-  # Hardware
-  cores   = 2
-  sockets = 1
-  cpu     = "kvm64"
-  memory  = 8196
-  scsihw  = "virtio-scsi-pci"
-  disk {
-    size    = "10G"
-    storage = "local-btrfs"
-    type    = "virtio"
-  }
-  network {
-    bridge = "vmbr0"
-    model  = "virtio"
-    tag    = "-1"
-  }
-  #cloudint
-  cicustom = "vendor=local:snippets/vendor.yml"
-  ciuser     = var.ssh_user_vm-test
-  cipassword = var.ssh_pass_vm-test
-  nameserver = "8.8.8.8"
-  sshkeys    = <<-EOT
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQ...
-    EOT
-  ipconfig0  = "ip=192.168.2.2/24,gw=192.168.2.1"
-}
-```
-
-Создаем variables.tf
-```bash
-# elk-test
-variable "ssh_user_elk-test" {
-  type = string
-  sensitive = true
-}
-variable "ssh_pass_elk-test" {
-  type = string
-  sensitive = true
-}
-# hwts-test
-variable "ssh_user_vm-test" {
-  type = string
-  sensitive = true
-}
-variable "ssh_pass_vm-test" {
-  type = string
-  sensitive = true
-}
-```
-Создаем variables.auto
-```bash
-# vm-test
-ssh_user_vm-test = "slotadmin"
-ssh_pass_vm-test = "icueJgfqQ1#0"
-
-# elk-test
-ssh_user_elk-test = "slotadmin"
-ssh_pass_elk-test = "1cuaJgfqQ4440"
-
-```
-Проведем инициализацию Terraform в рабочей директории проекта
-```bash
-terraform init .
-```
-Выполним проверку синтаксиса конфигурации
-```bash
-terraform validate
-```
-Выполним планирование изменений в инфраструктуре
-```bash
-terraform plan
-```
-Применяем изменения
-```bash
-terraform apply
-```
-
-
-
