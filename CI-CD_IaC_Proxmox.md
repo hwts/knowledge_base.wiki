@@ -127,7 +127,7 @@ chmod +x ./template-debian11.sh && sh ./template-debian11.sh
 - PROJECT_ID = 769
 - VAULT_ADDR = https://vault.exemple.com:8200
 - VAULT_AUTH_ROLE = ROLE_NAME
-# Terraform
+### Terraform
 1. Создаем ```terraform/prod/main.tf```
 ```bash
 terraform {
@@ -173,8 +173,8 @@ data "vault_generic_secret" "RESOURCE_NAME" {
 ```
 4. Создаем ```terraform/prod/vm-VMNAME.tf```
 ```
-resource "proxmox_vm_qemu" "RESOURCE-NAME" {
-  name        = "vm-name"
+resource "proxmox_vm_qemu" "RESOURCE-NAME1" {
+  name        = "VM_NAME"
   vmid        = "150"
   target_node = "NODE_NAME"
   clone       = "TEMPLATE-NAME"
@@ -212,27 +212,27 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   
   #cloudint
   cicustom   = "vendor=local:snippets/vendor.yml"
-  ciuser     = data.vault_generic_secret.RESOURCE-NAME.data["ci_user"]
-  cipassword = data.vault_generic_secret.RESOURCE-NAME.data["ci_pass"]
-  sshkeys    = data.vault_generic_secret.RESOURCE-NAME.data["ci_ssh_pub"]
+  ciuser     = data.vault_generic_secret.RESOURCE-NAME1.data["ci_user"]
+  cipassword = data.vault_generic_secret.RESOURCE-NAME1.data["ci_pass"]
+  sshkeys    = data.vault_generic_secret.RESOURCE-NAME1.data["ci_ssh_pub"]
   ipconfig0  = "ip=192.168.2.174/24,gw=192.168.2.1"
   nameserver = "8.8.8.8 1.1.1.1"
 }
 
-output "betting-gw-prod-ws" {
+output "OUTPUT_NAME" {
   value = {
-    name     = proxmox_vm_qemu.betting-gw-prod-ws.name
-    ip       = regex("ip=(\\d+.\\d+.\\d+.\\d+)", proxmox_vm_qemu.betting-gw-prod-ws.ipconfig0)[0]
-    ssh_port = "10${proxmox_vm_qemu.betting-gw-prod-ws.vmid}"
+    name     = proxmox_vm_qemu.RESOURCE-NAME1.name
+    ip       = regex("ip=(\\d+.\\d+.\\d+.\\d+)", proxmox_vm_qemu.RESOURCE-NAME1.ipconfig0)[0]
+    ssh_port = "10${proxmox_vm_qemu.RESOURCE-NAME1.vmid}"
   }
 }
 ```
 4. Создаем ```terraform/prod/vm-VMNAME2.tf```
-resource "proxmox_vm_qemu" "RESOURCE-NAME" {
+resource "proxmox_vm_qemu" "RESOURCE-NAME2" {
   count       = 3
-  name        = "RESOURCE-NAME-n${count.index + 1}-ws"
+  name        = "RESOURCE-NAME2-n${count.index + 1}-ws"
   vmid        = "${count.index + 160}"
-  target_node = "betting-prod-pve-ws"
+  target_node = "NODE_NAME"
   clone       = "template-Debian-11"
   os_type     = "cloud-init"
   
@@ -262,16 +262,16 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME" {
   
   #cloudint
   cicustom   = "vendor=local:snippets/vendor.yml"
-  ciuser     = data.vault_generic_secret.RESOURCE-NAME.data["ci_user"]
-  cipassword = data.vault_generic_secret.RESOURCE-NAME.data["ci_pass"]
-  sshkeys    = data.vault_generic_secret.RESOURCE-NAME.data["ci_ssh_pub"]
+  ciuser     = data.vault_generic_secret.RESOURCE-NAME1.data["ci_user"]
+  cipassword = data.vault_generic_secret.RESOURCE-NAME1.data["ci_pass"]
+  sshkeys    = data.vault_generic_secret.RESOURCE-NAME1.data["ci_ssh_pub"]
   ipconfig0  = "ip=10.42.2.${count.index + 2}/24,gw=10.42.2.1"
   nameserver = "8.8.8.8 1.1.1.1"
 }
 
 output "OUTPUT-NAME" {
   value = [
-    for i in proxmox_vm_qemu.RESOURCE-NAME : {
+    for i in proxmox_vm_qemu.RESOURCE-NAME2 : {
       name     = i.name
       ip       = regex("ip=(\\d+.\\d+.\\d+.\\d+)", i.ipconfig0)[0]
       ssh_port = "10${i.vmid}"
