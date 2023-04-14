@@ -177,7 +177,7 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME1" {
   name        = "VM_NAME"
   vmid        = "150"
   target_node = "NODE_NAME"
-  clone       = "TEMPLATE-NAME"
+  clone       = "template-Debian-11"
   os_type     = "cloud-init"
   
   #Settings
@@ -278,7 +278,7 @@ output "OUTPUT-NAME" {
     }
   ]
 }
-
+```
 
 3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
