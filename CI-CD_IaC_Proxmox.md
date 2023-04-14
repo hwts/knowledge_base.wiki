@@ -110,7 +110,7 @@ qm set ${VMID} --ipconfig0 $CI_IP
 qm set ${VMID} --nameserver $DNS
 qm start ${VMID}
 sleep 120
-qm stop ${VMID}
+qm shutdown ${VMID}
 qm template ${VMID} &&
 echo "TEMPLATE ${VMNAME} successfully created!"
 ```
