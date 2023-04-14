@@ -12,7 +12,8 @@
 - [Установить Vault](https://developer.hashicorp.com/vault/docs/install)
 - [Установить Gitlab](https://packages.gitlab.com/gitlab/gitlab-ce/install)
 - Создать docker образ с установленными пакетами terraform,vault,ansible
-Пример Dockerfile
+
+Пример Dockerfile:
 ```
 FROM debian:stable-slim
 
