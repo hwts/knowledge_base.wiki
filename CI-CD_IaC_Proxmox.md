@@ -227,7 +227,7 @@ output "OUTPUT_NAME" {
   }
 }
 ```
-4. Создаем ```terraform/prod/vm-VMNAME2.tf```
+5. Создаем ```terraform/prod/vm-VMNAME2.tf```
 ```
 resource "proxmox_vm_qemu" "RESOURCE-NAME2" {
   count       = 3
@@ -330,7 +330,7 @@ vault write auth/jwt/config \
 
 ### Gitlab
 
-3. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
+1. Создаем файл .gitlab-ci.yml в корне проекта используя Downstream pipeline
 ```yml
 stages:
   - terraform-prod
@@ -346,7 +346,7 @@ terraform-prod:
         - "terraform/**/*"
         - "ansible/**/*"
 ```
-4. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
+2. Создаем ```/terraform/prod/.gitlab-ci-terraform.yml```
 ```yml
 default:
   tags:
