@@ -42,12 +42,12 @@ find "${VIDEOS_DIR}" -type f -name '*.mp4' | sort | while read filename; do prin
 # Объединяем видеофайлы в один файл
 ffmpeg -f concat -safe 0 -i list.txt -c copy "${VIDEO_NAME}"
 
-## Отправляем видеофайл в Telegram
-#BOT_TOKEN=""
-#CHAT_ID=""
-#curl -F chat_id="${CHAT_ID}" -F video="@${VIDEO_NAME}" "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo"
-#
+# Отправляем видеофайл в Telegram
+BOT_TOKEN=""
+CHAT_ID=""
+curl -F chat_id="${CHAT_ID}" -F video="@${VIDEO_NAME}" "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo"
+
 ## Удаляем файл списка и итоговый видеофайл
 rm list.txt
-#rm "${VIDEO_NAME}"
+rm "${VIDEO_NAME}"
 ```
