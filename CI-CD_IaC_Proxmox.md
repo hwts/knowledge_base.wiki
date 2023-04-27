@@ -67,8 +67,8 @@ vim ./template-debian11.sh
 #!/bin/bash
 # Download and create Debian 11 Cloud template for Proxmox 
 
-export IMAGENAME="debian-11-generic-amd64.qcow2"
-export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/latest/"
+export IMAGENAME="debian-11-generic-amd64-20230124-1270.qcow2"
+export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/20230124-1270/"
 export STORAGE="thin"
 export SNIPPET_STORAGE="local"
 export SNIPPET_FILE="/var/lib/vz/snippets/vendor.yml"
@@ -83,7 +83,9 @@ export DNS="8.8.8.8"
 #Create snippet vendor.yml
 cat > ${SNIPPET_FILE} << 'EOF'
 #cloud-config
-package_upgrade: true
+package_update: true
+package_upgrade: false
+package_reboot_if_required: false
 packages:
   - qemu-guest-agent
   - locales-all
