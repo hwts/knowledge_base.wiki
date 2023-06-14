@@ -3,3 +3,10 @@ awk '$1=$1' ORS='\\n' FILE_NAME
 
 ### fast and simple web server
 python3 -m http.server --bind YOUR_IP 9000
+
+### grub root login
+
+- Во время загрузки сестемы жмем Esс
+- Выбираем версию ядра и нажимаем E
+- редактируем настройки загрузки grub добавляя в конец строчки c "linux" "rw init=/bin/bash"
+- жмем F10 и загружаемся в систему 
