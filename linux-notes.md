@@ -12,7 +12,9 @@ python3 -m http.server --bind YOUR_IP 9000
 - жмем F10 и загружаемся в систему 
 
 ### вставляем многострочный текст из CLI в файл
+```bash
 cat > $FILE_NAME << 'EOF'
 #example-config
 example text
 EOF
+```
