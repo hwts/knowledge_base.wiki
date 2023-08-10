@@ -70,8 +70,6 @@ vim ./template-debian11.sh
 export IMAGENAME="debian-11-generic-amd64-20230124-1270.qcow2"
 export IMAGEURL="https://cloud.debian.org/images/cloud/bullseye/20230124-1270/"
 export STORAGE="thin"
-export SNIPPET_STORAGE="local"
-export SNIPPET_FILE="/var/lib/vz/snippets/vendor.yml"
 export VMNAME="template-Debian-11"
 export VMID=706
 export CPU="host"
@@ -79,20 +77,6 @@ export VMMEM=2048
 export VM_NETWORK="--net0 virtio,bridge=vmbr0"
 export CI_IP="ip=192.168.2.188/24,gw=192.168.2.1"
 export DNS="8.8.8.8"
-
-#Create snippet vendor.yml
-cat > ${SNIPPET_FILE} << 'EOF'
-#cloud-config
-package_update: true
-package_upgrade: false
-package_reboot_if_required: false
-packages:
-  - qemu-guest-agent
-  - locales-all
-runcmd:
-- systemctl enable qemu-guest-agent 
-- systemctl start qemu-guest-agent
-EOF
 
 #Create template
   if [ ! -f "${IMAGENAME}" ]; then
@@ -107,7 +91,6 @@ qm set ${VMID} -onboot 1 &&
 qm set ${VMID} --agent enabled=1 &&
 qm set ${VMID} --cpu "${CPU}" &&
 qm set ${VMID} --serial0 socket &&
-qm set ${VMID} --cicustom "vendor=${SNIPPET_STORAGE}:snippets/vendor.yml" && 
 qm set ${VMID} --ipconfig0 $CI_IP
 qm set ${VMID} --nameserver $DNS
 qm start ${VMID}
@@ -213,7 +196,6 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME1" {
   }
   
   #cloudint
-  cicustom   = "vendor=local:snippets/vendor.yml"
   ciuser     = data.vault_generic_secret.RESOURCE-NAME1.data["ci_user"]
   cipassword = data.vault_generic_secret.RESOURCE-NAME1.data["ci_pass"]
   sshkeys    = data.vault_generic_secret.RESOURCE-NAME1.data["ci_ssh_pub"]
@@ -264,7 +246,6 @@ resource "proxmox_vm_qemu" "RESOURCE-NAME2" {
   }
   
   #cloudint
-  cicustom   = "vendor=local:snippets/vendor.yml"
   ciuser     = data.vault_generic_secret.RESOURCE-NAME1.data["ci_user"]
   cipassword = data.vault_generic_secret.RESOURCE-NAME1.data["ci_pass"]
   sshkeys    = data.vault_generic_secret.RESOURCE-NAME1.data["ci_ssh_pub"]
