@@ -2,4 +2,5 @@
 
 Commands
 keydb-cli:
+
   INFO replication - состояние репликации
