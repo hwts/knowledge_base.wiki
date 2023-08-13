@@ -1,6 +1,6 @@
 ### Keydb notes
 
 Commands
-keydb-cli:
+```keydb-cli```:
 
   ```INFO replication``` - состояние репликации
