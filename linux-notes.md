@@ -18,3 +18,13 @@ cat > $FILE_NAME << 'EOF'
 example text
 EOF
 ```
+### Поверка открыт ли порт
+```
+apt install netcat
+```
+```
+nc -zv 192.168.1.15 22
+```
+```
+nc -zvu 192.168.1.15 53
+```
