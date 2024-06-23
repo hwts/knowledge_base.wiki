@@ -296,12 +296,14 @@ vault write auth/jwt/role/ROLE_NAME - <<EOF
   "policies": ["POLICY_NAME"],
   "token_explicit_max_ttl": 60,
   "user_claim": "user_email",
-  "bound_claims_type": "glob",
   "bound_claims": {
-    "project_id": "PROJECT_ID",
-    "ref_protected": "true",
-    "ref_type": "branch",
-    "ref": "main"
+    "iss": [
+      "https://gitlab.example.com",
+      "gitlab.example.com"
+    ],
+    "project_id": "3",
+    "ref": "main",
+    "ref_type": "branch"
   }
 }
 EOF
